@@ -190,3 +190,10 @@
         </a>
     </div>
 </section>
+
+<style>
+    @media (max-width: 767px) {
+        #categorias a { min-height: 48px; gap: .5rem; padding-inline: .875rem; }
+        #categorias a span { font-size: .875rem; line-height: 1.3; }
+    }
+</style>
