@@ -3,7 +3,7 @@ import { next } from '@vercel/functions/middleware';
 
 declare const process: { env: Record<string, string | undefined> };
 
-export const config = { matcher: ['/api/auth/:path*'] };
+
 
 export default async function middleware(request: Request) {
     if (request.method !== 'POST') return next();
