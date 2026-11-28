@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { textoContacto } from "#lib/eventos/redes-sociales.ts";
+    import RedesSocialesEvento from "#lib/components/organizador/RedesSocialesEvento.svelte";
     import type { PageData } from './$types';
     import ImagenAmpliable from '#lib/components/turista/ImagenAmpliable.svelte';
 
@@ -83,7 +85,7 @@
                     {#if evento.contacto}
                         <div class="sm:col-span-2">
                             <dt class="text-sm text-[#68746c]">Contacto</dt>
-                            <dd class="font-medium text-[#303c34]">{evento.contacto}</dd>
+                            <dd class="font-medium text-[#303c34]">{textoContacto(evento.contacto)}</dd>
                         </div>
                     {/if}
                     {#if evento.latitud != null && evento.longitud != null}
@@ -97,6 +99,7 @@
                         </div>
                     {/if}
                 </dl>
+    <RedesSocialesEvento redes={evento.redes_sociales} />
             </div>
         </article>
     </div>

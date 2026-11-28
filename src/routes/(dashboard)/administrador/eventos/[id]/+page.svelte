@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { textoContacto } from "#lib/eventos/redes-sociales.ts";
+    import RedesSocialesEvento from "#lib/components/organizador/RedesSocialesEvento.svelte";
     import { imagenFallida } from '#lib/actions/imagen-fallida.ts';
     import { dialogo } from '#lib/actions/dialogo.ts';
     import { onMount, onDestroy, tick } from 'svelte';
@@ -181,13 +183,14 @@
                         </div>
                         <div>
                             <dt class="text-slate-500">Contacto</dt>
-                            <dd>{evento.contacto ?? 'No indicado'}</dd>
+                            <dd>{textoContacto(evento.contacto) || 'No indicado'}</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-slate-500">Lugar</dt>
                             <dd>{evento.lugar_evento ?? 'Sin dirección'}</dd>
                         </div>
                     </dl>
+    <RedesSocialesEvento redes={evento.redes_sociales} />
                 </article>
                 <article class="rounded-2xl border bg-white p-5">
                     <h2 class="text-lg font-semibold">Fotografías y recursos</h2>

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import RedesSocialesFormulario from '#lib/components/organizador/RedesSocialesFormulario.svelte';
+    import { leerRedesSociales, type RedSocialEvento } from '#lib/eventos/redes-sociales.ts';
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { obtenerLocalidadesPublicas } from '#lib/localidades/api.ts';
@@ -8,6 +10,7 @@
     import { crearNavegacionLocalidades } from '#lib/localidades/navegacion-mapa.ts';
     import 'mapbox-gl/dist/mapbox-gl.css';
 
+    let redesSociales = $state<RedSocialEvento[]>([]);
     let categorias = $state<{ id: number; nombre: string }[]>([]);
     let error = $state('');
     let enviando = $state(false);
@@ -285,15 +288,7 @@
                         class="w-full rounded-xl border-[#d7d3cc] bg-[#fcfbf8] px-4 py-3"
                     />
                 </div>
-                <div class="md:col-span-2">
-                    <label for="redes" class="mb-2 block text-sm font-semibold">Redes sociales</label><input
-                        id="redes"
-                        name="redes"
-                        maxlength="80"
-                        placeholder="Ej: @feriacerrolargo"
-                        class="w-full rounded-xl border-[#d7d3cc] bg-[#fcfbf8] px-4 py-3"
-                    />
-                </div>
+                <div class="md:col-span-2"><input type="hidden" name="redes" value="" /><RedesSocialesFormulario bind:value={redesSociales} /></div>
             </div>
         </div>
 

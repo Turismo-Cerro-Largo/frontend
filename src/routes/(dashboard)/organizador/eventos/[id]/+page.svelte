@@ -1,4 +1,6 @@
 <script lang="ts">
+    import RedesSocialesFormulario from '#lib/components/organizador/RedesSocialesFormulario.svelte';
+    import { leerRedesSociales, type RedSocialEvento } from '#lib/eventos/redes-sociales.ts';
     import { onMount, tick } from 'svelte';
     import { contactoEvento } from '#lib/organizador/eventos.ts';
     import { goto } from '$app/navigation';
@@ -14,6 +16,7 @@
     import type { Evento } from '#lib/types/evento.ts';
 
     let id = $derived(page.params.id ?? ''); // SvelteKit permite undefined en rutas dinámicas
+    let redesSociales = $state<RedSocialEvento[]>([]);
     let categorias = $state<{ id: number; nombre: string }[]>([]);
     let evento = $state<Evento | null>(null);
     let error = $state('');
@@ -82,6 +85,7 @@
                 navegacionLocalidades.establecerLocalidades(localidadesData);
                 localidades = localidadesData.map((item) => item.nombre);
                 evento = datos.evento as Evento;
+                redesSociales = leerRedesSociales(evento.redes_sociales);
                 if (!['BORRADOR', 'RECHAZADO', 'PUBLICADO'].includes(evento.estado)) return;
                 titulo = evento.titulo;
                 descripcion = evento.descripcion;
@@ -398,16 +402,7 @@
                             class="w-full rounded-xl border-[#d7d3cc] bg-[#fcfbf8] px-4 py-3"
                         />
                     </div>
-                    <div class="md:col-span-2">
-                        <label for="redes" class="mb-2 block text-sm font-semibold">Redes sociales</label><input
-                            id="redes"
-                            name="redes"
-                            bind:value={redes}
-                            maxlength="80"
-                            placeholder="Ej: @feriacerrolargo"
-                            class="w-full rounded-xl border-[#d7d3cc] bg-[#fcfbf8] px-4 py-3"
-                        />
-                    </div>
+                    <div class="md:col-span-2"><input type="hidden" name="redes" value={redes} />{#if redes}<p class="mb-3 text-sm text-[#58685f]">Referencia anterior: {redes}</p>{/if}<RedesSocialesFormulario bind:value={redesSociales} /></div>
                 </div>
             </div>
 
