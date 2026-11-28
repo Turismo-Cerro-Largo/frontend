@@ -1,5 +1,6 @@
 {
   "framework": "sveltekit",
+  "proxy": { "entrypoint": "middleware.ts", "matcher": ["/api/auth/:path*"] },
   "rewrites": [
     {
       "source": "/api/:path*",
