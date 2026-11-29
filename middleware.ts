@@ -1,6 +1,6 @@
 import { ipAddress } from '@vercel/functions';
 import { rewrite } from '@vercel/functions/middleware';
-import { origenApi } from './src/lib/server/origen-api.ts';
+import { origenApi } from './src/lib/server/origen-api.js';
 
 declare const process: { env: Record<string, string | undefined> };
 

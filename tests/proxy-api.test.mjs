@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import middleware from '../middleware.ts';
-import { origenApi } from '../src/lib/server/origen-api.ts';
+import { origenApi } from '../src/lib/server/origen-api.js';
 
 test('SSR y proxy cambian juntos al modificar solamente API_URL', async () => {
     const anterior = process.env.API_URL;

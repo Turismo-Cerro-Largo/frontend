@@ -1,4 +1,4 @@
-export function origenApi(value: string | undefined, desarrollo = false) {
+export function origenApi(value = '', desarrollo = false) {
     const origen = value?.trim() || (desarrollo ? 'http://127.0.0.1:4000' : '');
     if (!origen) throw new Error('Falta configurar API_URL.');
     const url = new URL(origen);

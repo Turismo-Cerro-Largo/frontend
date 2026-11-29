@@ -1,6 +1,6 @@
 import { dev } from '$app/env';
 import * as env from '$app/env/private';
-import { origenApi } from './origen-api.ts';
+import { origenApi } from './origen-api.js';
 
 export function backendUrl() {
     return origenApi(env.API_URL, dev);
