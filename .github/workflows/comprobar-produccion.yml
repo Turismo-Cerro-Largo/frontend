@@ -1,0 +1,12 @@
+name: Comprobar Vercel desplegado
+on:
+  deployment_status:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    uses: Turismo-Cerro-Largo/backend/.github/workflows/comprobar-produccion.yml@cloud-2
+    with:
+      frontend_url: ${{ github.event.deployment_status.environment_url || 'https://cerrolargo360.vercel.app' }}
