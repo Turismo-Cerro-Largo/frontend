@@ -20,6 +20,8 @@ Abrí `http://localhost:5173`. En desarrollo, Vite reenvía las solicitudes de `
 
 `pnpm check` revisa los tipos y los componentes. `pnpm build` compila el sitio.
 
+El workflow `comprobar-produccion.yml` escucha despliegues exitosos de Vercel y comprueba el recorrido hasta el Worker con datos sintéticos. Verifica catálogo, sesión, OAuth y los POST de login y registros sin crear cuentas. También se puede ejecutar manualmente. Los detalles de CI y mediciones están en [Verificación de cloud-2](https://github.com/Turismo-Cerro-Largo/backend/blob/cloud-2/docs/verificacion-cloud-2.md).
+
 `PROXY_IP_SECRET` debe tener al menos 32 caracteres y coincidir exactamente con el secreto privado del Worker. Configuralo en Vercel para Production y también para Preview si usa ese Worker; desplegá después de cambiarlo. Si falta la clave o la IP de visitante, los POST de autenticación devuelven `503`. El Worker también rechaza firmas inválidas o vencidas, sin agrupar visitantes bajo la IP de salida del proxy. Ejecutá `node --test tests/proxy-api.test.mjs` para comprobar el contrato. El procedimiento completo está en [DEPLOY-CLOUD-2.md del backend](https://github.com/Turismo-Cerro-Largo/backend/blob/cloud-2/DEPLOY-CLOUD-2.md).
 
 ## Organización de las rutas
