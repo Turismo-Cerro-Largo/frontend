@@ -20,6 +20,8 @@ Abrí `http://localhost:5173`. En desarrollo, Vite reenvía las solicitudes de `
 
 `pnpm check` revisa los tipos y los componentes. `pnpm build` compila el sitio.
 
+`PROXY_IP_SECRET` debe tener al menos 32 caracteres y coincidir exactamente con el secreto privado del Worker. Configuralo en Vercel para Production y también para Preview si usa ese Worker; desplegá después de cambiarlo. Si falta la clave o la IP de visitante, los POST de autenticación devuelven `503`. El Worker también rechaza firmas inválidas o vencidas, sin agrupar visitantes bajo la IP de salida del proxy. Ejecutá `node --test tests/proxy-api.test.mjs` para comprobar el contrato. El procedimiento completo está en [DEPLOY-CLOUD-2.md del backend](https://github.com/Turismo-Cerro-Largo/backend/blob/cloud-2/DEPLOY-CLOUD-2.md).
+
 ## Organización de las rutas
 
 SvelteKit define las páginas en [`src/routes/`](src/routes/). Los nombres de grupo entre paréntesis no forman parte de la URL.
