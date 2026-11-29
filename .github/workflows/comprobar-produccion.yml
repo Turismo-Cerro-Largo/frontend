@@ -2,6 +2,13 @@ name: Comprobar Vercel desplegado
 on:
   deployment_status:
   workflow_dispatch:
+    inputs:
+      deployment_url:
+        type: string
+        required: true
+      expected_commit:
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -9,4 +16,5 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
     uses: Turismo-Cerro-Largo/backend/.github/workflows/comprobar-produccion.yml@cloud-2
     with:
-      frontend_url: ${{ github.event.deployment_status.environment_url || 'https://cerrolargo360.vercel.app' }}
+      frontend_url: ${{ inputs.deployment_url || github.event.deployment_status.environment_url || 'FALTA_URL_DEL_DESPLIEGUE' }}
+      expected_commit: ${{ inputs.expected_commit || github.event.deployment.sha || 'FALTA_COMMIT_DEL_DESPLIEGUE' }}

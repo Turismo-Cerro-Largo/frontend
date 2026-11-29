@@ -20,7 +20,7 @@ jobs:
       - run: pnpm build
         env:
           API_URL: https://cerro-largo-api-cloud-2.baa4ts.workers.dev
-  comprobar-produccion:
+  salud-produccion:
     needs: verificar
     if: github.event_name == 'push' && github.ref == 'refs/heads/cloud-2'
     uses: Turismo-Cerro-Largo/backend/.github/workflows/comprobar-produccion.yml@cloud-2
