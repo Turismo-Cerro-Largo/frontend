@@ -37,3 +37,5 @@ SvelteKit define las páginas en [`src/routes/`](src/routes/). Los nombres de gr
 | `transporte/`, `horarios-omnibus/` y `radios-locales/` | Transporte y radios del departamento. |
 
 Los archivos `+page.server.ts` cargan datos en el servidor y `+layout.svelte` comparte estructura entre páginas. Para detalles de trabajo, consultá [`AGENTS.md`](AGENTS.md).
+
+El proyecto Vercel `cerro-largo-360-cloud-2` está conectado a este repositorio; Production sigue `cloud-2` y emite eventos `deployment_status`. El control de una versión requiere su URL inmutable y el SHA servido por `/version.json`; el chequeo del alias público solo certifica salud.
