@@ -1,5 +1,7 @@
 name: Comprobar Vercel desplegado
 on:
+  push:
+    branches: [cloud-2]
   deployment_status:
   workflow_dispatch:
     inputs:
