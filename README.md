@@ -16,7 +16,7 @@ pnpm install
 pnpm dev
 ```
 
-Abrí `http://localhost:5173`. En desarrollo, Vite reenvía las solicitudes de `/api` al backend. En `cloud-2`, configurá un proyecto Vercel nuevo con esta rama como producción. Cargá `API_URL`, `PUBLIC_MAPBOX_TOKEN` y `PUBLIC_TURNSTILE_SITE_KEY`. `vercel.json` envía `/api` al Worker nuevo. Si cambia su dominio, actualizá tanto el destino del rewrite como `API_URL`.
+Abrí `http://localhost:5173`. En desarrollo, Vite reenvía las solicitudes de `/api` al backend. En `cloud-2`, configurá un proyecto Vercel nuevo con esta rama como producción. Cargá `API_URL`, `PUBLIC_MAPBOX_TOKEN` y `PUBLIC_TURNSTILE_SITE_KEY`. `API_URL` es el único destino de la API: lo comparten SSR y el proxy de `/api` en `middleware.ts`. Si cambia el Worker, actualizá solo `API_URL` y volvé a desplegar. Configurá también `PROXY_IP_SECRET` con el mismo secreto del Worker para firmar la IP de autenticación. El proxy conserva las cookies, el cuerpo y los parámetros de las peticiones.
 
 `pnpm check` revisa los tipos y los componentes. `pnpm build` compila el sitio.
 
