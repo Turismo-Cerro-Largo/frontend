@@ -25,8 +25,8 @@ export default defineConfig(({ mode }) => ({
                     'frame-ancestors': ['none'],
                     'form-action': ['self'],
                     'script-src': mode === 'production'
-                        ? ['self', 'strict-dynamic', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com', 'https://us-assets.i.posthog.com']
-                        : ['self', 'unsafe-inline', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com', 'https://us-assets.i.posthog.com'],
+                        ? ['self', 'strict-dynamic', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com']
+                        : ['self', 'unsafe-inline', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com'],
                     'worker-src': ['self', 'blob:'],
                     'frame-src': ['self', 'https://challenges.cloudflare.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
                 },

@@ -7,6 +7,4 @@ export const variables = defineEnvVars({
     GEOCODING_REVERSE_URL: { schema: opcional },
     PUBLIC_MAPBOX_TOKEN: { public: true, schema: opcional },
     PUBLIC_TURNSTILE_SITE_KEY: { public: true, schema: opcional },
-    PUBLIC_POSTHOG_KEY: { public: true, schema: opcional },
-    PUBLIC_POSTHOG_ENABLED: { public: true, schema: opcional },
 });

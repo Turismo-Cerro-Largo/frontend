@@ -2,7 +2,6 @@
         import { slide } from 'svelte/transition';
     import SvgGoogle from '#lib/components/svg/SvgGoogle.svelte';
     import Turnstile from '#lib/components/shared/Turnstile.svelte';
-    import { registrarEvento } from '#lib/analitica.ts';
     let metodo = $state<'turista' | 'organizador'>('turista');
     let cargando = $state(false);
     let mostrarPassword = $state(false);
@@ -63,12 +62,10 @@
             }
             datos.set('turnstileToken', tokenTurnstile);
             enviado = true;
-            registrarEvento('registro_enviado', { tipo: metodo });
             const respuesta = await fetch(`/api/auth/${accionTurnstile}`, {
                 method: 'POST',
                 body: datos,
             });
-            registrarEvento('registro_resultado', { tipo: metodo, estado: respuesta.status, exito: respuesta.ok });
             if (!respuesta.ok) {
                 const detalle = await respuesta.json().catch(() => null);
                 error = true;
@@ -104,7 +101,6 @@ window.location.assign('/verificar-email');
         } catch {
             error = true;
             mensajeError = 'No se pudo conectar. Revisá tu conexión y volvé a intentar.';
-            registrarEvento('registro_resultado', { tipo: metodo, estado: 0, exito: false });
         } finally {
             if (enviado) turnstile?.reiniciar();
             cargando = false;
