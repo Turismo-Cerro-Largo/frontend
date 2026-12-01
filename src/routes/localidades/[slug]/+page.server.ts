@@ -19,5 +19,8 @@ export const load: PageServerLoad = async ({ params, request, url }) => {
     );
     const canonical = new URL(ruta, url.origin);
     if (pagina > 1) canonical.searchParams.set('pagina', String(pagina));
-    return { ...catalogo, localidad, canonical: canonical.href };
+    const foto = catalogo.lugares.flatMap((lugar) => lugar.recursos ?? []).find((recurso) => recurso.tipo === 'IMAGEN');
+    const imagenCompartida = localidad.icono && !/\.svg(?:[?#]|$)/i.test(localidad.icono)
+        ? localidad.icono : foto ? `/api/recursos/${foto.id}` : null;
+    return { ...catalogo, localidad, canonical: canonical.href, imagenCompartida };
 };
