@@ -46,7 +46,9 @@
         finally { ocupado = false; }
     }
     async function compartir() {
-        const url = new URL(`/lugares/${lugar.id}`, window.location.origin).href;
+        const enlace = new URL('/mapa', window.location.origin);
+        enlace.searchParams.set('marcador', String(lugar.id));
+        const url = enlace.href;
         try {
             if (navigator.share) await navigator.share({ title: lugar.nombre, url });
             else { await navigator.clipboard.writeText(url); mensaje = 'Enlace copiado.'; }

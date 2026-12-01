@@ -1,6 +1,9 @@
 <script lang="ts">
     import { imagenFallida } from '#lib/actions/imagen-fallida.ts';
-    import { onDestroy, onMount, tick } from 'svelte';
+    import { onDestroy, onMount, tick, untrack } from 'svelte';
+    import { goto } from '$app/navigation';
+    import { page } from '$app/state';
+    import SeoPagina from '#lib/components/shared/SeoPagina.svelte';
     import MapaPublico from '#lib/components/mapas/MapaPublico.svelte';
     import FichaLugarMapa from '#lib/components/mapas/FichaLugarMapa.svelte';
     import Galeria from '#lib/components/turista/Galeria.svelte';
@@ -24,12 +27,12 @@
         Math.abs(latitud) <= 90 && Math.abs(longitud) <= 180
     ).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
     const localidadSeleccionada = $derived(localidadesDisponibles.find(({ id }) => String(id) === localidadId));
-    let panelAbierto = $state(false);
+    let panelAbierto = $state(untrack(() => Boolean(data.marcadorInicial)));
     let vista3d = $state(false);
     let oscuro = $state(false);
-    let seleccionado = $state<LugarMapa>();
+    let seleccionado = $state<LugarMapa | undefined>(untrack(() => data.lugares.find((lugar) => lugar.id === data.marcadorInicial?.lugar.id)));
     let grupo = $state<LugarMapa[]>([]);
-    let detalle = $state<DetalleLugar>();
+    let detalle = $state<DetalleLugar | undefined>(untrack(() => data.marcadorInicial ?? undefined));
     let cargando = $state(false);
     let error = $state('');
     let panel: HTMLElement;
@@ -38,6 +41,28 @@
     let busquedaAplicada = $state('');
     const buscando = $derived(buscar !== busquedaAplicada);
     const fichas = new Map<number, { detalle: DetalleLugar; fecha: number }>();
+    const fotoCompartida = $derived(detalle?.lugar.recursos?.find((recurso) => recurso.tipo === 'IMAGEN'));
+    const descripcionCompartida = $derived(detalle
+        ? (detalle.lugar.descripcion.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || `${detalle.lugar.nombre} en ${detalle.lugar.localidad}. Consultá fotos, ubicación y reseñas en Cerro Largo 360.`)
+        : 'Explorá los lugares turísticos de Cerro Largo en el mapa. Consultá sus direcciones, fotos y valoraciones.');
+
+    function actualizarEnlace(lugar?: LugarMapa) {
+        const url = new URL(window.location.href);
+        if (lugar && !lugar.evento) url.searchParams.set('marcador', String(lugar.id));
+        else url.searchParams.delete('marcador');
+        if (url.href !== window.location.href) void goto(url, { state: page.state, shallow: true, replace: true, reset: false });
+    }
+
+    $effect(() => {
+        const inicial = data.marcadorInicial;
+        untrack(() => {
+            if (inicial && seleccionado?.id !== inicial.lugar.id) {
+                fichas.set(inicial.lugar.id, { detalle: inicial, fecha: Date.now() });
+                const lugar = data.lugares.find((lugar) => lugar.id === inicial.lugar.id);
+                if (lugar) void elegir(lugar);
+            }
+        });
+    });
 
     $effect(() => {
         const texto = buscar;
@@ -91,6 +116,7 @@
 
     async function volver() {
         solicitud?.abort();
+        actualizarEnlace();
         seleccionado = undefined;
         detalle = undefined;
         grupo = [];
@@ -102,6 +128,7 @@
     }
 
     async function elegir(lugar: LugarMapa) {
+        actualizarEnlace(lugar);
         if (seleccionado?.id === lugar.id && (detalle || cargando || lugar.evento)) {
             await abrirPanel();
             return;
@@ -156,14 +183,17 @@
         void elegir(marcador[0]);
     }
 
-    onMount(() => { panelAbierto = window.matchMedia('(min-width: 768px)').matches; });
+    onMount(() => { panelAbierto = Boolean(seleccionado) || window.matchMedia('(min-width: 768px)').matches; });
     onDestroy(() => solicitud?.abort());
 </script>
 
-<svelte:head>
-    <title>Mapa de lugares · Cerro Largo 360</title>
-    <meta name="description" content="Explorá los lugares turísticos de Cerro Largo en el mapa. Consultá sus direcciones, fotos y valoraciones." />
-</svelte:head>
+<SeoPagina
+    titulo={detalle ? `${detalle.lugar.nombre} en el mapa` : 'Mapa de lugares de Cerro Largo'}
+    descripcion={descripcionCompartida}
+    parametros={detalle ? ['marcador'] : []}
+    imagenCompartida={fotoCompartida ? `/api/recursos/${fotoCompartida.id}` : undefined}
+    descripcionImagen={detalle ? detalle.lugar.nombre : undefined}
+/>
 
 <main class="explorador">
     <div class="mapa">
