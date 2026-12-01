@@ -30,7 +30,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); overflow: hidden; overscroll-be
 }
 
 @layer base {
-    html { scrollbar-gutter: stable; }
+    html { scrollbar-gutter: stable; scroll-padding-block-start: 6.5rem; }
     body { color: var(--color-ink); -webkit-font-smoothing: antialiased; }
     h1, h2, h3 { text-wrap: balance; }
     p { text-wrap: pretty; }

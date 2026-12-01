@@ -1,12 +1,36 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import { isMobile } from '#lib/hooks/isMobile.svelte.ts';
+    import { afterNavigate } from '$app/navigation';
+    import { onMount } from 'svelte';
     import { fly, fade } from 'svelte/transition';
     import MenuCuenta from './MenuCuenta.svelte';
 
     let { solid = false }: { solid?: boolean } = $props();
     let scrolled = $state(false);
     let menuAbierto = $state(false);
+    let reducirMovimiento = $state(false);
+    let botonMenu: HTMLButtonElement;
+    const menuId = $props.id();
+
+    function cerrarMenu() {
+        menuAbierto = false;
+        botonMenu?.focus();
+    }
+
+    afterNavigate(() => menuAbierto = false);
+    onMount(() => {
+        const movimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const escritorio = window.matchMedia('(min-width: 768px)');
+        const actualizarMovimiento = () => reducirMovimiento = movimiento.matches;
+        const actualizarPantalla = () => { if (escritorio.matches) menuAbierto = false; };
+        actualizarMovimiento();
+        movimiento.addEventListener('change', actualizarMovimiento);
+        escritorio.addEventListener('change', actualizarPantalla);
+        return () => {
+            movimiento.removeEventListener('change', actualizarMovimiento);
+            escritorio.removeEventListener('change', actualizarPantalla);
+        };
+    });
 
     $effect(() => {
         function onScroll() {
@@ -20,8 +44,6 @@
         return () => window.removeEventListener('scroll', onScroll);
     });
 
-    const mobil = isMobile();
-
     const links = [
         { href: '/lugares', label: 'Destinos' },
         { href: '/mapa', label: 'Mapa' },
@@ -30,14 +52,17 @@
     ];
 </script>
 
+<svelte:window onkeydown={(event) => { if (event.key === 'Escape' && menuAbierto) { event.preventDefault(); cerrarMenu(); } }} />
+
 <nav
+    aria-label="Navegación principal"
     class="
         fixed
         top-0 left-0
         z-50
         w-full
         font-Poppins
-        transition-all
+        transition-[background-color,border-color,box-shadow]
         duration-500
         ease-out
 
@@ -76,9 +101,10 @@
             <span class="font-normal opacity-70">360</span>
         </a>
 
-        {#if mobil.current}
+        <div class="flex items-center gap-2 md:hidden">
             {#if page.data.cuenta}<MenuCuenta claro={solid || scrolled || menuAbierto} />{/if}
             <button
+                bind:this={botonMenu}
                 type="button"
                 class="
                     flex
@@ -93,27 +119,28 @@
                 "
                 aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
                 aria-expanded={menuAbierto}
+                aria-controls={menuId}
                 onclick={() => (menuAbierto = !menuAbierto)}
             >
                 {#if menuAbierto}
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                         <path d="M6 6L18 18" />
                         <path d="M18 6L6 18" />
                     </svg>
                 {:else}
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                         <path d="M4 8H20" />
                         <path d="M4 16H20" />
                     </svg>
                 {/if}
             </button>
-        {:else}
+        </div>
             <div
                 class="
                     absolute
                     left-1/2
                     -translate-x-1/2
-                    flex
+                    hidden md:flex
                     items-center
                     gap-8
                     lg:gap-10
@@ -122,6 +149,7 @@
                 {#each links as link}
                     <a
                         href={link.href}
+                        aria-current={page.url.pathname === link.href || page.url.pathname.startsWith(link.href + '/') ? 'page' : undefined}
                         class="
                             relative
                             text-[13px]
@@ -134,12 +162,12 @@
                             after:-bottom-1.5
                             after:left-0
                             after:h-px
-                            after:w-0
+                            after:w-full after:origin-left after:scale-x-0
                             after:bg-current
-                            after:transition-all
+                            after:transition-transform
                             after:duration-300
 
-                            hover:after:w-full
+                            hover:after:scale-x-100
 
                             {solid || scrolled ? 'text-zinc-700 hover:text-black' : 'text-white/90 hover:text-white'}
                         "
@@ -149,7 +177,7 @@
                 {/each}
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="hidden items-center gap-2 md:flex">
                 <a href="/lugares"
                     class="
                         flex
@@ -157,7 +185,7 @@
                         items-center
                         justify-center
                         rounded-full
-                        transition-all
+                        transition-colors
                         duration-300
 
                         {solid || scrolled ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black' : 'text-white hover:bg-white/10'}
@@ -172,11 +200,10 @@
 
                 <MenuCuenta claro={solid || scrolled || menuAbierto} />
             </div>
-        {/if}
     </div>
 </nav>
 
-{#if mobil.current && menuAbierto}
+{#if menuAbierto}
     <button
         class="
             fixed
@@ -184,14 +211,17 @@
             z-40
             bg-black/20
             backdrop-blur-[2px]
+            md:hidden
         "
         aria-label="Cerrar menú"
-        onclick={() => (menuAbierto = false)}
-        in:fade={{ duration: 200 }}
-        out:fade={{ duration: 150 }}
+        tabindex="-1"
+        onclick={cerrarMenu}
+        in:fade={{ duration: reducirMovimiento ? 0 : 200 }}
+        out:fade={{ duration: reducirMovimiento ? 0 : 150 }}
     ></button>
 
     <div
+        id={menuId}
         class="
             fixed
             top-18
@@ -201,9 +231,10 @@
             bg-white
             font-Poppins
             shadow-xl
+            max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain md:hidden
         "
-        in:fly={{ y: -15, duration: 250 }}
-        out:fly={{ y: -15, duration: 180 }}
+        in:fly={{ y: -15, duration: reducirMovimiento ? 0 : 250 }}
+        out:fly={{ y: -15, duration: reducirMovimiento ? 0 : 180 }}
     >
         <div class="flex flex-col px-5 pt-4 pb-6">
             <form action="/lugares" method="GET" onsubmit={() => (menuAbierto = false)}
@@ -214,6 +245,7 @@
                     border-b
                     border-zinc-200
                     py-4
+                    focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-4
                 "
             >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="shrink-0 text-zinc-400">
@@ -226,6 +258,7 @@
                     placeholder="Buscar en Cerro Largo"
                     class="
                         w-full
+                        min-w-0 border-0 px-0 focus:ring-0
                         bg-transparent
                         text-sm
                         text-zinc-800
@@ -240,6 +273,7 @@
                 {#each links as link}
                     <a
                         href={link.href}
+                        aria-current={page.url.pathname === link.href || page.url.pathname.startsWith(link.href + '/') ? 'page' : undefined}
                         class="
                             border-b
                             border-zinc-100
@@ -266,3 +300,7 @@
         </div>
     </div>
 {/if}
+
+<style>
+    a[aria-current="page"] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:2px; }
+</style>

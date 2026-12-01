@@ -76,7 +76,7 @@
 
     <div class="absolute right-6 bottom-6 z-20 text-right text-white md:right-12 md:bottom-10">
         {#key contador}
-            <div class="flex items-center justify-end gap-3" in:fade={{ duration: 1500, easing: sineInOut, delay: 250 }} out:fade={{ duration: 800, easing: sineInOut }}>
+            <div class="flex items-center justify-end gap-3" in:fade={{ duration: movimientoReducido ? 0 : 1500, easing: sineInOut, delay: movimientoReducido ? 0 : 250 }} out:fade={{ duration: movimientoReducido ? 0 : 800, easing: sineInOut }}>
                 <span class="hidden h-px w-10 bg-white/80 sm:block md:w-16"></span>
                 <span class="font-Poppins text-sm font-medium tracking-[0.08em] drop-shadow-md md:text-lg">
                     {slides[contador].destino}
