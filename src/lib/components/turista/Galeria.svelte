@@ -50,9 +50,9 @@
                 <figure role="group" aria-roledescription="diapositiva" aria-label={`${indice + 1} de ${recursos.length}`}>
                     {#if recurso.tipo === 'IMAGEN'}
                         {#if ampliar}
-                            <ImagenAmpliable src={`/api/recursos/${recurso.id}`} alt={recurso.descripcion || nombre} loading={prioritaria && recurso.id === primeraImagen ? 'eager' : 'lazy'} fetchpriority={prioritaria && recurso.id === primeraImagen ? 'high' : 'auto'} />
+                            <ImagenAmpliable src={`/api/recursos/${recurso.id}`} alt={recurso.descripcion || nombre} loading={prioritaria && indice === 0 ? 'eager' : 'lazy'} fetchpriority={indice === actual ? prioritaria ? 'high' : 'auto' : 'low'} />
                         {:else}
-                            <a href={`/api/recursos/${recurso.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar imagen de ${nombre}`}><img decoding="async" src={`/api/recursos/${recurso.id}`} alt={recurso.descripcion || nombre} loading="lazy" /></a>
+                            <a href={`/api/recursos/${recurso.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar imagen de ${nombre}`}><img decoding="async" src={`/api/recursos/${recurso.id}`} alt={recurso.descripcion || nombre} loading={prioritaria && indice === 0 ? 'eager' : 'lazy'} fetchpriority={indice === actual ? prioritaria ? 'high' : 'auto' : 'low'} /></a>
                         {/if}
                     {:else}
                         <video controls muted playsinline preload="none" poster={primeraImagen ? `/api/recursos/${primeraImagen}` : undefined} aria-label={recurso.descripcion || `Video de ${nombre}`} src={`/api/recursos/${recurso.id}`}>Tu navegador no permite reproducir este video.</video>
