@@ -3,7 +3,7 @@
     import ImagenAmpliable from './ImagenAmpliable.svelte';
     import { rotacionCarrusel } from '#lib/actions/rotacion-carrusel.ts';
     let { recursos, nombre, prioritaria = false, ampliar = true, formato = 'galeria' }: {
-        recursos: Medio[]; nombre: string; prioritaria?: boolean; ampliar?: boolean; formato?: 'galeria' | 'tarjeta' | 'portada';
+        recursos: Medio[]; nombre: string; prioritaria?: boolean; ampliar?: boolean; formato?: 'galeria' | 'tarjeta' | 'portada' | 'afiche';
     } = $props();
     let pista = $state<HTMLDivElement>();
     let posicion = $state(0);
@@ -43,7 +43,7 @@
 </script>
 
 {#if recursos.length}
-    <section use:rotacionCarrusel={{ avanzar: () => ir(actual + 1), pausada: () => pausada, total: recursos.length, reducirMovimiento: () => pausada = true }} aria-label={`Fotos y videos de ${nombre}`} aria-roledescription="carrusel" class="galeria" class:tarjeta={formato === 'tarjeta'} class:portada={formato === 'portada'}>
+    <section use:rotacionCarrusel={{ avanzar: () => ir(actual + 1), pausada: () => pausada, total: recursos.length, reducirMovimiento: () => pausada = true }} aria-label={`Fotos y videos de ${nombre}`} aria-roledescription="carrusel" class="galeria" class:tarjeta={formato === 'tarjeta'} class:portada={formato === 'portada'} class:afiche={formato === 'afiche'}>
         <div class="media" class:video={recursos[actual]?.tipo === 'VIDEO'}>
         <div class="pista" bind:this={pista} use:seguimiento role="group" aria-label="Imágenes y videos disponibles">
             {#each recursos as recurso, indice (recurso.id)}
@@ -112,6 +112,8 @@
     .portada .pista { height:clamp(280px,40dvh,420px); }
     .tarjeta :global(.miniatura img),.tarjeta video { height:190px;max-height:none;object-fit:cover; }
     .portada :global(.miniatura img),.portada video { height:clamp(280px,40dvh,420px);max-height:none;object-fit:cover; }
+    .afiche { margin:0; border:0; border-radius:0; }
+    .afiche .pista,.afiche :global(.miniatura img),.afiche video { height:clamp(320px,55dvh,540px);max-height:none;object-fit:contain; }
     @media(prefers-reduced-motion:no-preference) { .pista { scroll-behavior:smooth; } }
-    @media(max-width:639px) { .galeria:not(.tarjeta):not(.portada) .pista { height:clamp(240px,70vw,400px); } }
+    @media(max-width:639px) { .galeria:not(.tarjeta):not(.portada):not(.afiche) .pista { height:clamp(240px,70vw,400px); } }
 </style>
