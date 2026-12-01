@@ -4,14 +4,21 @@
     import HomeFooter from '#lib/components/inicio/HomeFooter.svelte';
     import SeoPagina from './SeoPagina.svelte';
 
-    let { titulo, descripcion, children }: {
+    let {
+        titulo,
+        descripcion,
+        children,
+    }: {
         titulo: string;
         descripcion: string;
         children: Snippet;
     } = $props();
 </script>
 
-<SeoPagina {titulo} {descripcion} />
+<SeoPagina
+    {titulo}
+    {descripcion}
+/>
 
 <Navbar solid />
 <main class="mx-auto max-w-3xl px-6 pb-16 pt-32 text-zinc-700">

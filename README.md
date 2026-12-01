@@ -39,3 +39,9 @@ SvelteKit define las páginas en [`src/routes/`](src/routes/). Los nombres de gr
 Los archivos `+page.server.ts` cargan datos en el servidor y `+layout.svelte` comparte estructura entre páginas. Para detalles de trabajo, consultá [`AGENTS.md`](AGENTS.md).
 
 El proyecto Vercel `cerro-largo-360-cloud-2` está conectado a este repositorio; Production sigue `cloud-2` y emite eventos `deployment_status`. El control de una versión requiere su URL inmutable y el SHA servido por `/version.json`; el chequeo del alias público solo certifica salud.
+
+## Leer el codigo
+
+La [guia de lectura del frontend](docs/leer-el-frontend.md) explica las rutas, los componentes, la comunicacion con la API y los flujos de mapas, formularios y radio. Las funciones con nombre incluyen comentarios breves sin tildes.
+
+`pnpm format:check` revisa el formato sin escribir. `pnpm format` lo aplica con lineas de 100 caracteres y atributos separados. `pnpm check` comprueba tipos y componentes, y `pnpm test` ejecuta las pruebas existentes.

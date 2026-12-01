@@ -39,10 +39,15 @@
     };
 
     // Leer y validar el estado recibido en la URL.
+    /** Lee los filtros y la seleccion que se pueden recuperar desde la URL. */
     function obtenerEstadoURL(): FiltroEstado {
         const parametro = page.url.searchParams.get('estado');
 
-        if (parametro === 'PENDIENTE_REVISION' || parametro === 'APROBADO' || parametro === 'RECHAZADO') {
+        if (
+            parametro === 'PENDIENTE_REVISION' ||
+            parametro === 'APROBADO' ||
+            parametro === 'RECHAZADO'
+        ) {
             return parametro;
         }
 
@@ -52,12 +57,14 @@
     // El filtro se actualiza cuando cambia la URL.
     let estado = $derived(obtenerEstadoURL());
 
-    // Aplicar filtros de estado y búsqueda.
+    // Aplicar filtros de estado y busqueda.
     let filtrados = $derived(
         organizadores.filter(
             (o) =>
                 (estado === 'TODOS' || o.estado === estado) &&
-                `${o.nombre_organizacion} ${o.email} ${o.rut_ruc ?? "No indicado"} ${o.departamento}`.toLocaleLowerCase('es').includes(busqueda.toLocaleLowerCase('es').trim())
+                `${o.nombre_organizacion} ${o.email} ${o.rut_ruc ?? 'No indicado'} ${o.departamento}`
+                    .toLocaleLowerCase('es')
+                    .includes(busqueda.toLocaleLowerCase('es').trim())
         )
     );
 
@@ -68,6 +75,7 @@
     let visibles = $derived(filtrados.slice((paginaVisible - 1) * tamano, paginaVisible * tamano));
 
     // Actualizar la URL al cambiar el filtro manualmente.
+    /** Solicita el nuevo estado del registro y refleja la respuesta de la API. */
     function cambiarEstado(nuevoEstado: string) {
         const url = new URL(page.url.href);
 
@@ -84,12 +92,14 @@
         });
     }
 
-    // Reiniciar paginación cuando cambie la búsqueda.
+    // Reiniciar paginacion cuando cambie la busqueda.
+    /** Actualiza el texto de busqueda y coordina la consulta pendiente. */
     function cambiarBusqueda() {
         pagina = 1;
     }
 
     // Cargar organizadores desde el backend.
+    /** Obtiene los datos de esta pantalla y actualiza su estado de carga. */
     async function cargar() {
         cargando = true;
         error = '';
@@ -104,7 +114,11 @@
                 });
 
                 if (!r.ok) {
-                    throw new Error(r.status === 403 || r.status === 401 ? 'No tenés permiso para ver organizadores.' : 'No se pudo cargar el listado.');
+                    throw new Error(
+                        r.status === 403 || r.status === 401
+                            ? 'No tenés permiso para ver organizadores.'
+                            : 'No se pudo cargar el listado.'
+                    );
                 }
 
                 const lote = await r.json();
@@ -115,7 +129,9 @@
 
                 lista.push(...lote);
 
-                if (lote.length < 50) break;
+                if (lote.length < 50) {
+                    break;
+                }
 
                 offset += lote.length;
 
@@ -147,7 +163,9 @@
         <div>
             <h1 class="text-xl font-semibold text-[#26382e]">Validación de organizadores</h1>
 
-            <p class="mt-1 text-sm text-[#68746c]">Revisá la documentación y aprobá o rechazá solicitudes.</p>
+            <p class="mt-1 text-sm text-[#68746c]">
+                Revisá la documentación y aprobá o rechazá solicitudes.
+            </p>
         </div>
 
         <button
@@ -159,7 +177,7 @@
         </button>
     </header>
 
-    <!-- Búsqueda y filtros -->
+    <!-- Busqueda y filtros -->
     <section class="flex flex-wrap gap-3 border-b border-[#eeeae4] p-5">
         <label class="flex min-w-56 flex-1 flex-col gap-1 text-xs font-medium text-[#52675a]">
             Buscar
@@ -191,7 +209,10 @@
 
     <!-- Mensaje de error -->
     {#if error}
-        <p role="alert" class="m-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        <p
+            role="alert"
+            class="m-5 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+        >
             {error}
         </p>
     {/if}
@@ -218,8 +239,11 @@
 
                 <tbody>
                     {#each visibles as o (o.id)}
-                        <tr in:fade={{ duration: 160 }} class="border-t border-[#eeeae4] transition-colors hover:bg-[#fbfcfa]">
-                            <!-- Organización -->
+                        <tr
+                            in:fade={{ duration: 160 }}
+                            class="border-t border-[#eeeae4] transition-colors hover:bg-[#fbfcfa]"
+                        >
+                            <!-- Organizacion -->
                             <td class="p-4">
                                 <span class="font-semibold text-[#26382e]">
                                     {o.nombre_organizacion}
@@ -232,7 +256,7 @@
 
                             <!-- RUT -->
                             <td class="p-4">
-                                {o.rut_ruc ?? "No indicado"}
+                                {o.rut_ruc ?? 'No indicado'}
                             </td>
 
                             <!-- Departamento -->
@@ -249,14 +273,18 @@
                             <td class="p-4">
                                 <span
                                     class={`rounded-full px-3 py-1 text-xs font-medium text-[#385443] ${
-                                        o.estado === 'PENDIENTE_REVISION' ? 'bg-amber-100' : o.estado === 'APROBADO' ? 'bg-green-100' : 'bg-red-100'
+                                        o.estado === 'PENDIENTE_REVISION'
+                                            ? 'bg-amber-100'
+                                            : o.estado === 'APROBADO'
+                                              ? 'bg-green-100'
+                                              : 'bg-red-100'
                                     }`}
                                 >
                                     {etiquetas[o.estado]}
                                 </span>
                             </td>
 
-                            <!-- Acción -->
+                            <!-- Accion -->
                             <td class="p-4">
                                 <a
                                     href={`/administrador/organizadores/${o.id}`}
@@ -272,20 +300,32 @@
         </div>
     {/if}
 
-    <!-- Paginación -->
-    <footer class="flex items-center justify-between gap-3 border-t border-[#eeeae4] p-5 text-sm text-[#68746c]">
+    <!-- Paginacion -->
+    <footer
+        class="flex items-center justify-between gap-3 border-t border-[#eeeae4] p-5 text-sm text-[#68746c]"
+    >
         <span>
             {filtrados.length} organizadores
         </span>
 
         <div class="flex items-center gap-3">
-            <button disabled={paginaVisible === 1} onclick={() => (pagina = paginaVisible - 1)} class="rounded-lg border px-3 py-2 disabled:opacity-40"> Anterior </button>
+            <button
+                disabled={paginaVisible === 1}
+                onclick={() => (pagina = paginaVisible - 1)}
+                class="rounded-lg border px-3 py-2 disabled:opacity-40"
+            >
+                Anterior
+            </button>
 
             <span>
                 {paginaVisible} / {totalPaginas}
             </span>
 
-            <button disabled={paginaVisible >= totalPaginas} onclick={() => (pagina = paginaVisible + 1)} class="rounded-lg border px-3 py-2 disabled:opacity-40">
+            <button
+                disabled={paginaVisible >= totalPaginas}
+                onclick={() => (pagina = paginaVisible + 1)}
+                class="rounded-lg border px-3 py-2 disabled:opacity-40"
+            >
                 Siguiente
             </button>
         </div>

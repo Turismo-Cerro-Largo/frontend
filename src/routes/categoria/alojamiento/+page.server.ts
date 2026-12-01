@@ -15,9 +15,12 @@ type Alojamiento = {
     imagen: string | null;
 };
 
+/** Prepara los datos o la redireccion de la pagina antes de renderizar su contenido. */
 export const load: PageServerLoad = async ({ fetch }) => {
     try {
-        const respuesta = await fetch(`${backendUrl()}/api/ubicaciones?categoria=Alojamiento`, { signal: AbortSignal.timeout(10000) });
+        const respuesta = await fetch(`${backendUrl()}/api/ubicaciones?categoria=Alojamiento`, {
+            signal: AbortSignal.timeout(10000),
+        });
 
         if (!respuesta.ok) {
             throw new Error('Error al cargar los alojamientos');

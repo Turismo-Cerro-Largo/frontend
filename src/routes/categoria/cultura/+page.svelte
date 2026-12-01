@@ -5,4 +5,9 @@
     let { data }: { data: DatosCategoria } = $props();
 </script>
 
-<ListadoCategoria titulo="Cultura en Cerro Largo" descripcion="Conocé museos, monumentos, plazas y lugares históricos." elementos={data.elementos} error={data.error} />
+<ListadoCategoria
+    titulo="Cultura en Cerro Largo"
+    descripcion="Conocé museos, monumentos, plazas y lugares históricos."
+    elementos={data.elementos}
+    error={data.error}
+/>

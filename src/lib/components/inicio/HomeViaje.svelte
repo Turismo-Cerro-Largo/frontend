@@ -1,6 +1,15 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
-    import { container, section, cardDark, chip, label, dateWrapper, dateIcon, btnPrimary } from '#lib/styles/tokens.ts';
+    import {
+        container,
+        section,
+        cardDark,
+        chip,
+        label,
+        dateWrapper,
+        dateIcon,
+        btnPrimary,
+    } from '#lib/styles/tokens.ts';
 
     let desde = $state('');
     let hasta = $state('');
@@ -8,21 +17,28 @@
     let inputDesde: HTMLInputElement;
     let inputHasta: HTMLInputElement;
 
+    /** Presenta la fecha con el formato visible que utiliza la pantalla. */
     function formatDate(iso: string) {
-        if (!iso) return '';
+        if (!iso) {
+            return '';
+        }
 
         const [y, m, d] = iso.split('-');
         return `${d}/${m}/${y}`;
     }
 
+    /** Abre el calendario para elegir la fecha del formulario. */
     function abrirCalendario(input: HTMLInputElement) {
         input?.showPicker();
     }
 
+    /** Consulta los resultados correspondientes a la busqueda actual. */
     function buscar(e: Event) {
         e.preventDefault();
 
-        if (!desde || !hasta) return;
+        if (!desde || !hasta) {
+            return;
+        }
 
         goto(`/planificador?desde=${desde}&hasta=${hasta}`);
     }
@@ -30,10 +46,18 @@
 
 <section class={section}>
     <div class={container}>
-        <div class="{cardDark} relative overflow-hidden px-6 py-10 shadow-2xl sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-            <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/5 blur-3xl"></div>
+        <div
+            class="{cardDark} relative overflow-hidden px-6 py-10 shadow-2xl sm:px-10 sm:py-12 lg:px-14 lg:py-14"
+        >
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/5 blur-3xl"
+            ></div>
 
-            <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-amber-400/5 blur-3xl"></div>
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute -bottom-32 -left-20 h-64 w-64 rounded-full bg-amber-400/5 blur-3xl"
+            ></div>
 
             <div class="relative flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
                 <!-- TEXTO -->
@@ -62,12 +86,17 @@
                             lg:text-[15px]
                         "
                     >
-                        Contanos cuándo llegás y cuándo te vas. Con esas fechas armamos un calendario a medida con los eventos de Cerro Largo que van a pasar durante tu estadía.
+                        Contanos cuándo llegás y cuándo te vas. Con esas fechas armamos un
+                        calendario a medida con los eventos de Cerro Largo que van a pasar durante
+                        tu estadía.
                     </p>
                 </div>
 
                 <!-- FORMULARIO -->
-                <form onsubmit={buscar} class="flex w-full flex-col gap-4 lg:w-auto lg:min-w-105">
+                <form
+                    onsubmit={buscar}
+                    class="flex w-full flex-col gap-4 lg:w-auto lg:min-w-105"
+                >
                     <div class="flex flex-col gap-4 sm:flex-row sm:gap-3">
                         <!-- LLEGADA -->
                         <label class="flex flex-1 flex-col gap-1.5">
@@ -97,7 +126,13 @@
                                     class="{dateIcon} pointer-events-none"
                                     aria-hidden="true"
                                 >
-                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <rect
+                                        x="3"
+                                        y="4"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                    />
 
                                     <path d="M16 2V6" />
                                     <path d="M8 2V6" />
@@ -167,7 +202,13 @@
                                     class="{dateIcon} pointer-events-none"
                                     aria-hidden="true"
                                 >
-                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <rect
+                                        x="3"
+                                        y="4"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                    />
 
                                     <path d="M16 2V6" />
                                     <path d="M8 2V6" />
@@ -243,7 +284,11 @@
                             "
                             aria-hidden="true"
                         >
-                            <circle cx="11" cy="11" r="8" />
+                            <circle
+                                cx="11"
+                                cy="11"
+                                r="8"
+                            />
                             <path d="M21 21L16.65 16.65" />
                         </svg>
                     </button>

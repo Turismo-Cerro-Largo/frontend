@@ -4,6 +4,7 @@
     let reducirMovimiento = $state(false);
     $effect(() => {
         const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+        /** Sincroniza el estado del componente con la informacion actual. */
         const actualizar = () => {
             reducirMovimiento = media.matches;
         };
@@ -22,21 +23,28 @@
         page.url.pathname;
         abierto = false;
     });
+    /** Cierra la vista actual y limpia el estado que ya no debe mostrarse. */
     function cerrar(event: PointerEvent) {
-        if (contenedor && !contenedor.contains(event.target as Node)) abierto = false;
+        if (contenedor && !contenedor.contains(event.target as Node)) {
+            abierto = false;
+        }
     }
+    /** Gestiona las teclas que utiliza este control interactivo. */
     function teclado(event: KeyboardEvent) {
         if (event.key === 'Escape' && abierto) {
             abierto = false;
             boton?.focus();
         }
     }
+    /** Actualiza el estado de interaccion cuando el puntero sale del componente. */
     async function salir() {
         saliendo = true;
         mensaje = '';
         try {
             const res = await fetch('/api/auth/logout', { method: 'POST' });
-            if (!res.ok) throw new Error();
+            if (!res.ok) {
+                throw new Error();
+            }
             window.location.assign('/');
         } catch {
             mensaje = 'No pudimos cerrar la sesión. Intentá nuevamente.';
@@ -45,27 +53,62 @@
     }
 </script>
 
-<svelte:window onpointerdown={cerrar} onkeydown={teclado} />
-<div class="cuenta" class:claro class:abierto class:autenticada={!!cuenta} bind:this={contenedor}>
+<svelte:window
+    onpointerdown={cerrar}
+    onkeydown={teclado}
+/>
+<div
+    class="cuenta"
+    class:claro
+    class:abierto
+    class:autenticada={!!cuenta}
+    bind:this={contenedor}
+>
     {#if cuenta}
-        <button class="acceso" bind:this={boton} aria-expanded={abierto} onclick={() => (abierto = !abierto)}>
-            {#if cuenta.foto}<img decoding="async" loading="eager" fetchpriority="low" src={cuenta.foto} alt="" />{:else}<span class="avatar">{cuenta.nombre.charAt(0).toUpperCase()}</span>{/if}
-            <span class="nombre">{cuenta.nombre}</span><span class="flecha" aria-hidden="true">⌄</span>
+        <button
+            class="acceso"
+            bind:this={boton}
+            aria-expanded={abierto}
+            onclick={() => (abierto = !abierto)}
+        >
+            {#if cuenta.foto}<img
+                    decoding="async"
+                    loading="eager"
+                    fetchpriority="low"
+                    src={cuenta.foto}
+                    alt=""
+                />{:else}<span class="avatar">{cuenta.nombre.charAt(0).toUpperCase()}</span>{/if}
+            <span class="nombre">{cuenta.nombre}</span><span
+                class="flecha"
+                aria-hidden="true">⌄</span
+            >
         </button>
         {#if abierto}
-            <nav class="opciones" aria-label="Mi cuenta" transition:slide={{ duration: reducirMovimiento ? 0 : 180 }}>
+            <nav
+                class="opciones"
+                aria-label="Mi cuenta"
+                transition:slide={{ duration: reducirMovimiento ? 0 : 180 }}
+            >
                 {#if cuenta.rol === 'TURISTA'}
                     <a href="/turista/perfil">Editar perfil</a>
                     <a href="/turista/favoritos">Mis favoritos</a>
                     <a href="/turista/valoraciones">Mis valoraciones</a>
                 {:else}
-                    <a href={cuenta.rol === 'ADMINISTRADOR' ? '/administrador' : '/organizador'}>Mi panel</a>
+                    <a href={cuenta.rol === 'ADMINISTRADOR' ? '/administrador' : '/organizador'}
+                        >Mi panel</a
+                    >
                 {/if}
-                <button onclick={salir} disabled={saliendo}>{saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}</button>
+                <button
+                    onclick={salir}
+                    disabled={saliendo}>{saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}</button
+                >
                 {#if mensaje}<p role="alert">{mensaje}</p>{/if}
             </nav>
         {/if}
-    {:else}<a class="acceso" href="/login">Ingresar <span aria-hidden="true">→</span></a>{/if}
+    {:else}<a
+            class="acceso"
+            href="/login">Ingresar <span aria-hidden="true">→</span></a
+        >{/if}
 </div>
 
 <style>

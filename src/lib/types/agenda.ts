@@ -1,4 +1,9 @@
-export type Medio = { id: number; tipo: 'IMAGEN' | 'VIDEO'; descripcion: string | null; uri?: string };
+export type Medio = {
+    id: number;
+    tipo: 'IMAGEN' | 'VIDEO';
+    descripcion: string | null;
+    uri?: string;
+};
 export type EventoPublico = {
     slug?: string | null;
     id: number;
@@ -13,6 +18,6 @@ export type EventoPublico = {
     es_gratuito: boolean;
     precio: string | number | null;
     contacto: string | null;
-    redes_sociales?: import("#lib/eventos/redes-sociales.ts").RedSocialEvento[] | null;
+    redes_sociales?: import('#lib/eventos/redes-sociales.ts').RedSocialEvento[] | null;
     recursos: Medio[];
 };

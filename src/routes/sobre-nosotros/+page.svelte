@@ -11,8 +11,14 @@
     ];
 </script>
 
-<PaginaInformativa titulo="Sobre nosotros" descripcion="Conocé el proyecto Cerro Largo 360 y a su equipo.">
-    <p>Cerro Largo 360 es una guía para descubrir lugares, eventos y actividades del departamento de Cerro Largo, Uruguay.</p>
+<PaginaInformativa
+    titulo="Sobre nosotros"
+    descripcion="Conocé el proyecto Cerro Largo 360 y a su equipo."
+>
+    <p>
+        Cerro Largo 360 es una guía para descubrir lugares, eventos y actividades del departamento
+        de Cerro Largo, Uruguay.
+    </p>
     <h2 class="text-xl font-semibold text-zinc-900">Equipo</h2>
     <ul class="divide-y divide-zinc-200 border-y border-zinc-200">
         {#each equipo as [nombre, rol] (nombre)}

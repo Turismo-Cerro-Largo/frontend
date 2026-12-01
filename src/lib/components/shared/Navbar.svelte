@@ -12,17 +12,26 @@
     let botonMenu: HTMLButtonElement;
     const menuId = $props.id();
 
+    /** Cierra el menu de navegacion cuando termina la interaccion. */
     function cerrarMenu() {
         menuAbierto = false;
         botonMenu?.focus();
     }
 
-    afterNavigate(() => menuAbierto = false);
+    afterNavigate(() => (menuAbierto = false));
     onMount(() => {
         const movimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
         const escritorio = window.matchMedia('(min-width: 768px)');
-        const actualizarMovimiento = () => reducirMovimiento = movimiento.matches;
-        const actualizarPantalla = () => { if (escritorio.matches) menuAbierto = false; };
+        /** Lee la preferencia de movimiento reducido antes de activar animaciones o rotaciones. */
+        const actualizarMovimiento = () => {
+            return (reducirMovimiento = movimiento.matches);
+        };
+        /** Actualiza el estado responsive cuando cambia el ancho disponible. */
+        const actualizarPantalla = () => {
+            if (escritorio.matches) {
+                menuAbierto = false;
+            }
+        };
         actualizarMovimiento();
         movimiento.addEventListener('change', actualizarMovimiento);
         escritorio.addEventListener('change', actualizarPantalla);
@@ -33,6 +42,7 @@
     });
 
     $effect(() => {
+        /** Actualiza el estado que depende del desplazamiento visible. */
         function onScroll() {
             scrolled = window.scrollY > 80;
         }
@@ -52,7 +62,14 @@
     ];
 </script>
 
-<svelte:window onkeydown={(event) => { if (event.key === 'Escape' && menuAbierto) { event.preventDefault(); cerrarMenu(); } }} />
+<svelte:window
+    onkeydown={(event) => {
+        if (event.key === 'Escape' && menuAbierto) {
+            event.preventDefault();
+            cerrarMenu();
+        }
+    }}
+/>
 
 <nav
     aria-label="Navegación principal"
@@ -66,7 +83,9 @@
         duration-500
         ease-out
 
-        {solid || scrolled || menuAbierto ? 'bg-white border-b border-black/5 shadow-sm' : 'bg-transparent border-b border-transparent'}
+        {solid || scrolled || menuAbierto
+        ? 'bg-white border-b border-black/5 shadow-sm'
+        : 'bg-transparent border-b border-transparent'}
     "
 >
     <div
@@ -115,7 +134,9 @@
                     transition-colors
                     duration-300
 
-                    {solid || scrolled || menuAbierto ? 'text-zinc-900 hover:bg-zinc-100' : 'text-white hover:bg-white/10'}
+                    {solid || scrolled || menuAbierto
+                    ? 'text-zinc-900 hover:bg-zinc-100'
+                    : 'text-white hover:bg-white/10'}
                 "
                 aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
                 aria-expanded={menuAbierto}
@@ -123,20 +144,38 @@
                 onclick={() => (menuAbierto = !menuAbierto)}
             >
                 {#if menuAbierto}
-                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <svg
+                        aria-hidden="true"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                    >
                         <path d="M6 6L18 18" />
                         <path d="M18 6L6 18" />
                     </svg>
                 {:else}
-                    <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <svg
+                        aria-hidden="true"
+                        width="25"
+                        height="25"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                    >
                         <path d="M4 8H20" />
                         <path d="M4 16H20" />
                     </svg>
                 {/if}
             </button>
         </div>
-            <div
-                class="
+        <div
+            class="
                     absolute
                     left-1/2
                     -translate-x-1/2
@@ -145,12 +184,15 @@
                     gap-8
                     lg:gap-10
                 "
-            >
-                {#each links as link}
-                    <a
-                        href={link.href}
-                        aria-current={page.url.pathname === link.href || page.url.pathname.startsWith(link.href + '/') ? 'page' : undefined}
-                        class="
+        >
+            {#each links as link}
+                <a
+                    href={link.href}
+                    aria-current={page.url.pathname === link.href ||
+                    page.url.pathname.startsWith(link.href + '/')
+                        ? 'page'
+                        : undefined}
+                    class="
                             relative
                             text-[13px]
                             font-medium
@@ -169,17 +211,20 @@
 
                             hover:after:scale-x-100
 
-                            {solid || scrolled ? 'text-zinc-700 hover:text-black' : 'text-white/90 hover:text-white'}
+                            {solid || scrolled
+                        ? 'text-zinc-700 hover:text-black'
+                        : 'text-white/90 hover:text-white'}
                         "
-                    >
-                        {link.label}
-                    </a>
-                {/each}
-            </div>
+                >
+                    {link.label}
+                </a>
+            {/each}
+        </div>
 
-            <div class="hidden items-center gap-2 md:flex">
-                <a href="/lugares"
-                    class="
+        <div class="hidden items-center gap-2 md:flex">
+            <a
+                href="/lugares"
+                class="
                         flex
                         h-10 w-10
                         items-center
@@ -188,18 +233,33 @@
                         transition-colors
                         duration-300
 
-                        {solid || scrolled ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black' : 'text-white hover:bg-white/10'}
+                        {solid || scrolled
+                    ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                    : 'text-white hover:bg-white/10'}
                     "
+            >
+                <span class="sr-only">Buscar lugares</span>
+                <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
                 >
-                    <span class="sr-only">Buscar lugares</span>
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                        <circle cx="11" cy="11" r="6" />
-                        <path d="M16 16L20 20" />
-                    </svg>
-                </a>
+                    <circle
+                        cx="11"
+                        cy="11"
+                        r="6"
+                    />
+                    <path d="M16 16L20 20" />
+                </svg>
+            </a>
 
-                <MenuCuenta claro={solid || scrolled || menuAbierto} />
-            </div>
+            <MenuCuenta claro={solid || scrolled || menuAbierto} />
+        </div>
     </div>
 </nav>
 
@@ -237,7 +297,10 @@
         out:fly={{ y: -15, duration: reducirMovimiento ? 0 : 180 }}
     >
         <div class="flex flex-col px-5 pt-4 pb-6">
-            <form action="/lugares" method="GET" onsubmit={() => (menuAbierto = false)}
+            <form
+                action="/lugares"
+                method="GET"
+                onsubmit={() => (menuAbierto = false)}
                 class="
                     flex
                     items-center
@@ -248,13 +311,29 @@
                     focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-4
                 "
             >
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="shrink-0 text-zinc-400">
-                    <circle cx="11" cy="11" r="6" />
+                <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    class="shrink-0 text-zinc-400"
+                >
+                    <circle
+                        cx="11"
+                        cy="11"
+                        r="6"
+                    />
                     <path d="M16 16L20 20" />
                 </svg>
 
                 <input
-                    type="search" name="buscar" maxlength="100" aria-label="Buscar lugares por nombre o localidad"
+                    type="search"
+                    name="buscar"
+                    maxlength="100"
+                    aria-label="Buscar lugares por nombre o localidad"
                     placeholder="Buscar en Cerro Largo"
                     class="
                         w-full
@@ -266,14 +345,20 @@
                         placeholder:text-zinc-400
                     "
                 />
-<button type="submit" class="text-sm font-semibold text-[#356b53]">Buscar</button>
+                <button
+                    type="submit"
+                    class="text-sm font-semibold text-[#356b53]">Buscar</button
+                >
             </form>
 
             <div class="flex flex-col py-3">
                 {#each links as link}
                     <a
                         href={link.href}
-                        aria-current={page.url.pathname === link.href || page.url.pathname.startsWith(link.href + '/') ? 'page' : undefined}
+                        aria-current={page.url.pathname === link.href ||
+                        page.url.pathname.startsWith(link.href + '/')
+                            ? 'page'
+                            : undefined}
                         class="
                             border-b
                             border-zinc-100
@@ -295,12 +380,17 @@
                     href="/login"
                     class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-strong"
                     onclick={() => (menuAbierto = false)}
-                >Ingresar <span aria-hidden="true">→</span></a>
+                    >Ingresar <span aria-hidden="true">→</span></a
+                >
             {/if}
         </div>
     </div>
 {/if}
 
 <style>
-    a[aria-current="page"] { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:2px; }
+    a[aria-current='page'] {
+        text-decoration: underline;
+        text-underline-offset: 6px;
+        text-decoration-thickness: 2px;
+    }
 </style>

@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 
-dialog:modal { overscroll-behavior: contain; }
-dialog::backdrop { background: rgb(0 0 0 / 0.4); overflow: hidden; overscroll-behavior: contain; }
+dialog:modal {
+    overscroll-behavior: contain;
+}
+dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
@@ -30,25 +36,86 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); overflow: hidden; overscroll-be
 }
 
 @layer base {
-    html { scrollbar-gutter: stable; scroll-padding-block-start: 6.5rem; }
-    body { color: var(--color-ink); -webkit-font-smoothing: antialiased; }
-    h1, h2, h3 { text-wrap: balance; }
-    p { text-wrap: pretty; }
-    :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--color-brand); outline-offset: 4px; }
-    :where(button, summary) { touch-action: manipulation; }
-    :where(button:not(:disabled), summary) { cursor: pointer; }
-    :where(button:disabled) { cursor: not-allowed; }
+    html {
+        scrollbar-gutter: stable;
+        scroll-padding-block-start: 6.5rem;
+    }
+    body {
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+    }
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+    p {
+        text-wrap: pretty;
+    }
+    :where(a, button, input, select, textarea, summary):focus-visible {
+        outline: 3px solid var(--color-brand);
+        outline-offset: 4px;
+    }
+    :where(button, summary) {
+        touch-action: manipulation;
+    }
+    :where(button:not(:disabled), summary) {
+        cursor: pointer;
+    }
+    :where(button:disabled) {
+        cursor: not-allowed;
+    }
 }
 
-.auth-shell { background: var(--color-canvas); padding-block: clamp(2rem, 6vh, 5rem); }
-.auth-card { border: 1px solid var(--color-line); border-radius: var(--radius-panel); padding: clamp(1.5rem, 5vw, 2.5rem); background: white; box-shadow: var(--shadow-panel); }
-.auth-card :where(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { min-height: 46px; border-radius: .75rem; font-size: 1rem; }
-.auth-card :where(button[type=submit]) { min-height: 48px; border-radius: .75rem; background: var(--color-brand); }
-.auth-card :where(button[type=submit]):hover:not(:disabled) { background: var(--color-brand-strong); }
-.skip-link { position: fixed; top: 12px; left: 12px; z-index: 100; transform: translateY(-180%); border-radius: .75rem; padding: .75rem 1rem; color: white; background: var(--color-brand); }
-.skip-link:focus { transform: translateY(0); }
+.auth-shell {
+    background: var(--color-canvas);
+    padding-block: clamp(2rem, 6vh, 5rem);
+}
+.auth-card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    background: white;
+    box-shadow: var(--shadow-panel);
+}
+.auth-card
+    :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+    min-height: 46px;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+}
+.auth-card :where(button[type='submit']) {
+    min-height: 48px;
+    border-radius: 0.75rem;
+    background: var(--color-brand);
+}
+.auth-card :where(button[type='submit']):hover:not(:disabled) {
+    background: var(--color-brand-strong);
+}
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    transform: translateY(-180%);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: white;
+    background: var(--color-brand);
+}
+.skip-link:focus {
+    transform: translateY(0);
+}
 
 @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

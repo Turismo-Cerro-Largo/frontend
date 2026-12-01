@@ -19,17 +19,23 @@ type EventoAPI = {
     }[];
 };
 
+/** Elige la imagen que corresponde al elemento solicitado. */
 function obtenerImagen(evento: EventoAPI): string | null {
     const uri = evento.recursos.find((recurso) => recurso.tipo === 'IMAGEN')?.uri;
 
-    if (!uri) return null;
+    if (!uri) {
+        return null;
+    }
 
     return uri;
 }
 
+/** Prepara los datos o la redireccion de la pagina antes de renderizar su contenido. */
 export const load: PageServerLoad = async ({ fetch }) => {
     try {
-        const respuesta = await fetch(`${backendUrl()}/api/eventos?limit=50`, { signal: AbortSignal.timeout(10000) });
+        const respuesta = await fetch(`${backendUrl()}/api/eventos?limit=50`, {
+            signal: AbortSignal.timeout(10000),
+        });
 
         if (!respuesta.ok) {
             throw new Error('Error al obtener eventos');
@@ -47,7 +53,11 @@ export const load: PageServerLoad = async ({ fetch }) => {
 
             fecha: evento.inicio,
 
-            precio: evento.es_gratuito ? 'Entrada gratuita' : evento.precio !== null ? `Precio: ${evento.precio}` : 'Consultar precio',
+            precio: evento.es_gratuito
+                ? 'Entrada gratuita'
+                : evento.precio !== null
+                  ? `Precio: ${evento.precio}`
+                  : 'Consultar precio',
 
             latitud: evento.latitud !== null ? Number(evento.latitud) : null,
 

@@ -1,28 +1,36 @@
-<script lang="ts" module>
+<script
+    lang="ts"
+    module
+>
     type TurnstileApi = {
-        render: (elemento: HTMLElement, opciones: {
-            sitekey: string;
-            action: string;
-            language: string;
-            size: 'flexible';
-            'response-field': false;
-            callback: (token: string) => void;
-            'expired-callback': () => void;
-            'error-callback': () => void;
-            'timeout-callback': () => void;
-        }) => string;
+        render: (
+            elemento: HTMLElement,
+            opciones: {
+                sitekey: string;
+                action: string;
+                language: string;
+                size: 'flexible';
+                'response-field': false;
+                callback: (token: string) => void;
+                'expired-callback': () => void;
+                'error-callback': () => void;
+                'timeout-callback': () => void;
+            }
+        ) => string;
         reset: (id: string) => void;
         remove: (id: string) => void;
     };
 
     let carga: Promise<TurnstileApi> | undefined;
 
+    /** Carga el script oficial de Turnstile y reutiliza la carga entre formularios. */
     function cargarTurnstile() {
         carga ??= new Promise<TurnstileApi>((resolve, reject) => {
             const script = document.createElement('script');
             script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
             script.async = true;
 
+            /** Actualiza el estado de error del componente. */
             const fallo = () => {
                 clearTimeout(limite);
                 script.remove();
@@ -33,7 +41,9 @@
             script.onerror = fallo;
             script.onload = () => {
                 const api = (window as Window & { turnstile?: TurnstileApi }).turnstile;
-                if (!api) return fallo();
+                if (!api) {
+                    return fallo();
+                }
                 clearTimeout(limite);
                 resolve(api);
             };
@@ -47,7 +57,10 @@
     import { onMount } from 'svelte';
     import * as env from '$app/env/public';
 
-    let { accion, token = $bindable('') }: {
+    let {
+        accion,
+        token = $bindable(''),
+    }: {
         accion: 'login' | 'register' | 'register-organizador' | 'recuperar-contrasena';
         token?: string;
     } = $props();
@@ -58,11 +71,13 @@
     let activo = false;
     let error = $state('');
 
+    /** Muestra el error en el elemento correspondiente del formulario. */
     function marcarError() {
         token = '';
         error = 'No se pudo completar la verificación de seguridad.';
     }
 
+    /** Conecta el recurso con el elemento visible y prepara su limpieza. */
     async function montar() {
         const sitekey = env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
         if (!sitekey) {
@@ -72,7 +87,9 @@
         error = '';
         try {
             api = await cargarTurnstile();
-            if (!activo) return;
+            if (!activo) {
+                return;
+            }
             id = api.render(contenedor, {
                 sitekey,
                 action: accion,
@@ -88,15 +105,21 @@
                 'timeout-callback': marcarError,
             });
         } catch {
-            if (activo) marcarError();
+            if (activo) {
+                marcarError();
+            }
         }
     }
 
+    /** Devuelve el control a su estado inicial para permitir otra interaccion. */
     export function reiniciar() {
         token = '';
         error = '';
-        if (id !== undefined) api?.reset(id);
-        else void montar();
+        if (id !== undefined) {
+            api?.reset(id);
+        } else {
+            void montar();
+        }
     }
 
     onMount(() => {
@@ -105,16 +128,27 @@
         void montar();
         return () => {
             activo = false;
-            if (id !== undefined) api?.remove(id);
+            if (id !== undefined) {
+                api?.remove(id);
+            }
         };
     });
 </script>
 
 <div bind:this={contenedor}></div>
 {#if error}
-    <p role="alert" class="text-sm text-red-700">{error}</p>
+    <p
+        role="alert"
+        class="text-sm text-red-700"
+    >
+        {error}
+    </p>
     {#if env.PUBLIC_TURNSTILE_SITE_KEY?.trim()}
-        <button type="button" onclick={reiniciar} class="self-start text-sm font-medium text-green-700 underline">
+        <button
+            type="button"
+            onclick={reiniciar}
+            class="self-start text-sm font-medium text-green-700 underline"
+        >
             Reintentar verificación
         </button>
     {/if}

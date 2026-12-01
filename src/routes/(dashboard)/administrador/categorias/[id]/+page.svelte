@@ -3,4 +3,5 @@
     import type { PageProps } from './$types';
     let { data }: PageProps = $props();
 </script>
+
 {#key data.categoria.id}<CategoriaFormulario categoria={data.categoria} />{/key}

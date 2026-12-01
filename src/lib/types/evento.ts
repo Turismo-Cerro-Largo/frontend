@@ -1,5 +1,6 @@
 // Frontend: src/lib/types/evento.ts
-export type EstadoEvento = 'BORRADOR' | 'PENDIENTE_REVISION' | 'PUBLICADO' | 'RECHAZADO' | 'CANCELADO' | 'FINALIZADO';
+export type EstadoEvento =
+    'BORRADOR' | 'PENDIENTE_REVISION' | 'PUBLICADO' | 'RECHAZADO' | 'CANCELADO' | 'FINALIZADO';
 
 export interface CategoriaEvento {
     id: number;
@@ -26,7 +27,7 @@ export interface Evento {
     es_gratuito: boolean;
     precio: string | number | null;
     contacto: string | null;
-    redes_sociales?: import("#lib/eventos/redes-sociales.ts").RedSocialEvento[] | null;
+    redes_sociales?: import('#lib/eventos/redes-sociales.ts').RedSocialEvento[] | null;
     estado: EstadoEvento;
     motivo_rechazo: string | null;
     creado_en: string;

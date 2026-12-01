@@ -26,7 +26,12 @@ export type Lugar = {
     categoria: import('./mapa').CategoriaMarcador & { id: number };
 };
 export type EstadoValoracion = 'PENDIENTE_REVISION' | 'PUBLICADO' | 'OCULTADO';
-export type Valoracion = { id: number; texto: string | null; calificacion: number; estado: EstadoValoracion };
+export type Valoracion = {
+    id: number;
+    texto: string | null;
+    calificacion: number;
+    estado: EstadoValoracion;
+};
 export type ValoracionPropia = Valoracion & {
     id_ubicacion: number;
     creado_en: string;
@@ -37,5 +42,11 @@ export type DetalleLugar = {
     lugar: Lugar;
     promedio: number | null;
     totalValoraciones: number;
-    comentarios: { id: number; texto: string | null; calificacion: number; creado_en: string; usuario: { nombres: string } }[];
+    comentarios: {
+        id: number;
+        texto: string | null;
+        calificacion: number;
+        creado_en: string;
+        usuario: { nombres: string };
+    }[];
 };

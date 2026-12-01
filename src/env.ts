@@ -1,6 +1,9 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
-const opcional = (value: string | undefined) => value?.trim() || '';
+/** Representa un campo vacio con el valor opcional que espera el formulario. */
+const opcional = (value: string | undefined) => {
+    return value?.trim() || '';
+};
 
 export const variables = defineEnvVars({
     API_URL: { schema: opcional },

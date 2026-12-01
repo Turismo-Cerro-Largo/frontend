@@ -26,8 +26,20 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {#each datos as dato}
-                <a href={dato.link} target="_blank" rel="noopener noreferrer" class="{cardInteractive} group flex items-center gap-4 p-4">
-                    <img decoding="async" fetchpriority="auto" src={dato.icono} alt={dato.name} loading="lazy" class="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-zinc-100" />
+                <a
+                    href={dato.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="{cardInteractive} group flex items-center gap-4 p-4"
+                >
+                    <img
+                        decoding="async"
+                        fetchpriority="auto"
+                        src={dato.icono}
+                        alt={dato.name}
+                        loading="lazy"
+                        class="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-zinc-100"
+                    />
 
                     <div class="min-w-0 flex-1">
                         <h3 class="truncate font-medium text-zinc-900">{dato.name}</h3>
@@ -42,7 +54,11 @@
                         stroke-width="1.8"
                         class="h-5 w-5 shrink-0 text-zinc-400 transition-transform group-hover:translate-x-1"
                     >
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9 18l6-6-6-6"
+                        />
                     </svg>
                 </a>
             {/each}

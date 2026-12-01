@@ -1,27 +1,23 @@
-
 <script lang="ts">
     import { goto } from '$app/navigation';
     import { page } from '$app/state';
 
     let {
         total,
-        query = ''
+        query = '',
     }: {
         total: number;
         query?: string;
     } = $props();
 
-    let offset = $derived(
-        Math.max(0, Number(page.url.searchParams.get('offset') ?? 0) || 0)
-    );
+    let offset = $derived(Math.max(0, Number(page.url.searchParams.get('offset') ?? 0) || 0));
 
-    let limit = $derived(
-        Math.max(1, Number(page.url.searchParams.get('limit') ?? 10) || 10)
-    );
+    let limit = $derived(Math.max(1, Number(page.url.searchParams.get('limit') ?? 10) || 10));
 
     let paginaActual = $derived(Math.floor(offset / limit) + 1);
     let totalPaginas = $derived(Math.max(1, Math.ceil(total / limit)));
 
+    /** Sincroniza el estado del componente con la informacion actual. */
     function actualizar(nuevoOffset: number, nuevoLimit: number) {
         const url = new URL(page.url.href);
 
@@ -33,14 +29,13 @@
         }
 
         goto(`${url.pathname}${url.search}`, {
-            reset: false
+            reset: false,
         });
     }
 
+    /** Actualiza la cantidad de resultados solicitados por pagina. */
     function cambiarLimit(event: Event) {
-        const nuevoLimit = Number(
-            (event.currentTarget as HTMLSelectElement).value
-        );
+        const nuevoLimit = Number((event.currentTarget as HTMLSelectElement).value);
 
         actualizar(0, nuevoLimit);
     }
@@ -60,7 +55,10 @@
 
     <div class="flex flex-wrap items-center gap-4">
         <div class="flex items-center gap-2">
-            <label for="limit" class="text-sm font-medium text-[#647067]">
+            <label
+                for="limit"
+                class="text-sm font-medium text-[#647067]"
+            >
                 Límite:
             </label>
 
