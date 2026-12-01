@@ -47,17 +47,44 @@
             audio.src = nueva.enlace;
         }
 
-        try {
-            await audio.play();
-        } catch (error) {
+        const enlaces = [...new Set([nueva.enlace, ...(nueva.enlaces ?? [])])];
+        for (const enlace of enlaces) {
             if (actual !== intento) {
                 return;
             }
-            if (error instanceof DOMException && error.name === 'NotAllowedError') {
-                estado = 'pausada';
-            } else {
-                registrarFallo();
+            let demora: ReturnType<typeof setTimeout> | undefined;
+            try {
+                if (audio.src !== enlace) {
+                    audio.src = enlace;
+                }
+                await Promise.race([
+                    audio.play(),
+                    new Promise<never>((_, rechazar) => {
+                        demora = setTimeout(
+                            () => rechazar(new Error('La señal no responde.')),
+                            12000
+                        );
+                    }),
+                ]);
+                if (actual === intento) {
+                    emisora = { ...nueva, enlace };
+                }
+                return;
+            } catch (error) {
+                if (actual !== intento) {
+                    return;
+                }
+                if (error instanceof DOMException && error.name === 'NotAllowedError') {
+                    estado = 'pausada';
+                    return;
+                }
+            } finally {
+                clearTimeout(demora);
             }
+        }
+        if (actual === intento) {
+            audio.pause();
+            registrarFallo();
         }
     }
 
@@ -86,6 +113,13 @@
 
     establecerReproductor({
         reproducir,
+        alternar,
+        get actual() {
+            return emisora;
+        },
+        get estado() {
+            return estado;
+        },
         actualizarDisponibles(emisoras) {
             disponibles = emisoras;
         },
@@ -115,13 +149,13 @@
         if (emisora && !audio.paused) estado = 'cargando';
     }}
     onpause={() => {
-        if (emisora && audio.paused && estado !== 'error') estado = 'pausada';
+        if (emisora && audio.paused && estado === 'sonando') estado = 'pausada';
     }}
     onended={() => {
         if (emisora) estado = 'pausada';
     }}
     onerror={() => {
-        if (emisora && audio.error) registrarFallo();
+        if (emisora && audio.error && estado !== 'cargando') registrarFallo();
     }}
 >
     <track kind="captions" />
@@ -157,7 +191,7 @@
                 type="button"
                 onclick={cerrar}
                 aria-label="Cerrar reproductor"
-                class="rounded-full px-2 text-xl leading-none text-zinc-600 hover:bg-zinc-100"
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl leading-none text-zinc-600 hover:bg-zinc-100"
                 >×</button
             >
         </div>
@@ -168,9 +202,15 @@
                 disabled={!puedeCambiar}
                 aria-label="Radio anterior"
                 title="Radio anterior"
-                class="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-zinc-100 disabled:opacity-40"
+                class="grid h-12 w-12 place-items-center rounded-full text-lg hover:bg-zinc-100 disabled:opacity-40"
             >
-                <span aria-hidden="true">⏮︎</span>
+                <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="currentColor"
+                    aria-hidden="true"><path d="M5 5h2v14H5zm14 0v14L8 12z" /></svg
+                >
             </button>
             <button
                 type="button"
@@ -180,9 +220,18 @@
                     : estado === 'error'
                       ? 'Reintentar'
                       : 'Reproducir'}
-                class="grid h-10 w-10 place-items-center rounded-full bg-[#d7e5db] text-lg hover:bg-[#c2d8c8]"
+                class="grid h-12 w-12 place-items-center rounded-full bg-[#d7e5db] text-lg hover:bg-[#c2d8c8]"
             >
-                <span aria-hidden="true">{reproduciendo ? '⏸︎' : '▶︎'}</span>
+                <svg
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    >{#if reproduciendo}<path d="M7 5h4v14H7zm6 0h4v14h-4z" />{:else}<path
+                            d="m8 5 11 7-11 7z"
+                        />{/if}</svg
+                >
             </button>
             <button
                 type="button"
@@ -190,10 +239,26 @@
                 disabled={!puedeCambiar}
                 aria-label="Radio siguiente"
                 title="Radio siguiente"
-                class="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-zinc-100 disabled:opacity-40"
+                class="grid h-12 w-12 place-items-center rounded-full text-lg hover:bg-zinc-100 disabled:opacity-40"
             >
-                <span aria-hidden="true">⏭︎</span>
+                <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="currentColor"
+                    aria-hidden="true"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z" /></svg
+                >
             </button>
         </div>
     </aside>
 {/if}
+
+<style>
+    aside button:focus-visible {
+        outline: 3px solid #087e8b;
+        outline-offset: 3px;
+    }
+    aside {
+        font-family: Poppins, Arial, sans-serif;
+    }
+</style>

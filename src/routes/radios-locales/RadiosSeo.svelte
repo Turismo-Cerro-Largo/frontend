@@ -1,75 +1,49 @@
 <script lang="ts">
-    let { canonical }: { canonical: string } = $props();
+    import SeoPagina from '#lib/components/shared/SeoPagina.svelte';
 
-    const titulo = 'Radios de Cerro Largo en vivo | Cerro Largo 360';
+    let {
+        canonical,
+        radios,
+    }: { canonical: string; radios: { nombre: string; localidad: string; frecuencia: string }[] } =
+        $props();
+    const titulo = 'Radios de Cerro Largo en vivo';
     const descripcion =
-        'Escuchá radios locales de Cerro Largo, Uruguay. Encontrá emisoras de Melo, Río Branco y otras localidades con transmisión en vivo por internet.';
-    const imagen = $derived(new URL('/SEO/open-graph-1200x630.png', canonical).href);
+        'Escuchá radios de Melo, Río Branco y Cerro Largo en vivo. Buscá tu emisora por nombre, frecuencia o localidad y seguí escuchando mientras navegás.';
     const datos = $derived(
         JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
+            '@id': canonical,
             name: titulo,
             description: descripcion,
             url: canonical,
             inLanguage: 'es-UY',
+            image: new URL('/SEO/open-graph-1200x630.png', canonical).href,
+            mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: radios.length,
+                itemListElement: radios.map((radio, indice) => ({
+                    '@type': 'ListItem',
+                    position: indice + 1,
+                    item: {
+                        '@type': 'BroadcastService',
+                        name: radio.nombre,
+                        description: [radio.frecuencia, radio.localidad]
+                            .filter(Boolean)
+                            .join(' · '),
+                        areaServed: { '@type': 'AdministrativeArea', name: 'Cerro Largo, Uruguay' },
+                    },
+                })),
+            },
         }).replace(/</g, '\\u003c')
     );
 </script>
 
+<SeoPagina
+    {titulo}
+    {descripcion}
+    descripcionImagen="Cerro Largo 360, radios locales en vivo de Cerro Largo, Uruguay"
+/>
 <svelte:head>
-    <title>{titulo}</title>
-    <meta
-        name="description"
-        content={descripcion}
-    />
-    <link
-        rel="canonical"
-        href={canonical}
-    />
-    <meta
-        property="og:type"
-        content="website"
-    />
-    <meta
-        property="og:site_name"
-        content="Cerro Largo 360"
-    />
-    <meta
-        property="og:locale"
-        content="es_UY"
-    />
-    <meta
-        property="og:title"
-        content={titulo}
-    />
-    <meta
-        property="og:description"
-        content={descripcion}
-    />
-    <meta
-        property="og:url"
-        content={canonical}
-    />
-    <meta
-        property="og:image"
-        content={imagen}
-    />
-    <meta
-        property="og:image:type"
-        content="image/png"
-    />
-    <meta
-        property="og:image:width"
-        content="1200"
-    />
-    <meta
-        property="og:image:height"
-        content="630"
-    />
-    <meta
-        property="og:image:alt"
-        content="Cerro Largo 360, turismo en Cerro Largo, Uruguay"
-    />
     {@html `<script type="application/ld+json">${datos}</script>`}
 </svelte:head>
