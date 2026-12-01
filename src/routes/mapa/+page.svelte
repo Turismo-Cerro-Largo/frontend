@@ -43,7 +43,7 @@
     const fichas = new Map<number, { detalle: DetalleLugar; fecha: number }>();
     const fotoCompartida = $derived(detalle?.lugar.recursos?.find((recurso) => recurso.tipo === 'IMAGEN'));
     const descripcionCompartida = $derived(detalle
-        ? (detalle.lugar.descripcion.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || `${detalle.lugar.nombre} en ${detalle.lugar.localidad}. Consultá fotos, ubicación y reseñas en Cerro Largo 360.`)
+        ? `Conocé este lugar de ${detalle.lugar.localidad}. Mirá fotos, ubicación y opiniones, y encontrá cómo llegar.`
         : 'Explorá los lugares turísticos de Cerro Largo en el mapa. Consultá sus direcciones, fotos y valoraciones.');
 
     function actualizarEnlace(lugar?: LugarMapa) {
@@ -188,7 +188,7 @@
 </script>
 
 <SeoPagina
-    titulo={detalle ? `${detalle.lugar.nombre} en el mapa` : 'Mapa de lugares de Cerro Largo'}
+    titulo={detalle ? `${detalle.lugar.nombre} · ${detalle.lugar.localidad}` : 'Mapa de lugares de Cerro Largo'}
     descripcion={descripcionCompartida}
     parametros={detalle ? ['marcador'] : []}
     imagenCompartida={fotoCompartida ? `/api/recursos/${fotoCompartida.id}` : undefined}
