@@ -10,6 +10,7 @@
     const opciones = [
         { nombre: 'Resumen', ruta: '/administrador' },
         { nombre: 'Ubicaciones', ruta: '/administrador/ubicaciones' },
+        { nombre: 'Localidades', ruta: '/administrador/localidades' },
         { nombre: 'Categorias', ruta: '/administrador/categorias' },
         { nombre: 'Organizadores', ruta: '/administrador/organizadores' },
         { nombre: 'Transporte', ruta: '/administrador/transporte' },
@@ -20,15 +21,22 @@
 
     const rutaActual = $derived(page.url.pathname.replace(/\/$/, '') || '/');
 
-    const tituloActual = $derived(opciones.find((opcion) => opcion.ruta === rutaActual)?.nombre ?? 'Home');
+    const tituloActual = $derived(
+        opciones.find((opcion) => opcion.ruta === rutaActual)?.nombre ?? 'Home'
+    );
 
+    /** Solicita el cierre de sesion y abandona el panel solo cuando la API lo confirma. */
     async function cerrarSesion() {
-        if (cerrandoSesion) return;
+        if (cerrandoSesion) {
+            return;
+        }
         cerrandoSesion = true;
         errorSesion = '';
         try {
-            const respuesta = await fetch('/api/auth/logout');
-            if (!respuesta.ok) throw new Error('No se pudo cerrar sesión');
+            const respuesta = await fetch('/api/auth/logout', { method: 'POST' });
+            if (!respuesta.ok) {
+                throw new Error('No se pudo cerrar sesión');
+            }
             await goto('/', { replaceState: true, invalidateAll: true });
         } catch {
             errorSesion = 'No se pudo cerrar sesión. Intentá nuevamente.';
@@ -45,21 +53,31 @@
 <div class="flex h-dvh min-w-275 overflow-hidden bg-[#f7f5f0] font-Poppins">
     <aside class="flex h-full w-72 shrink-0 flex-col border-r border-[#bfd0c3] bg-[#d7e5db]">
         <div class="shrink-0 border-b border-[#bfd0c3] px-6 py-7">
-            <a href="/administrador" class="text-xl font-bold text-[#26382e] no-underline">
+            <a
+                href="/administrador"
+                class="text-xl font-bold text-[#26382e] no-underline"
+            >
                 Cerro Largo <span class="text-[#527b62]">360</span>
             </a>
             <p class="mt-2 text-xs font-medium text-[#52645a]">Panel de administración</p>
         </div>
 
-        <nav class="min-h-0 flex-1 overflow-y-auto px-4 py-5" aria-label="Navegación del administrador">
-            <p class="mb-3 px-3 text-[11px] font-bold tracking-wider text-[#667c6d]">ADMINISTRACIÓN</p>
+        <nav
+            class="min-h-0 flex-1 overflow-y-auto px-4 py-5"
+            aria-label="Navegación del administrador"
+        >
+            <p class="mb-3 px-3 text-[11px] font-bold tracking-wider text-[#667c6d]">
+                ADMINISTRACIÓN
+            </p>
             <div class="flex flex-col gap-1">
                 {#each opciones as opcion (opcion.ruta)}
                     <a
                         href={opcion.ruta}
                         aria-current={rutaActual === opcion.ruta ? 'page' : undefined}
                         class={`block rounded-xl px-4 py-3 text-sm font-medium no-underline transition-colors ${
-                            rutaActual === opcion.ruta ? 'bg-white text-[#26382e] shadow-sm' : 'text-[#405649] hover:bg-white/60'
+                            rutaActual === opcion.ruta
+                                ? 'bg-white text-[#26382e] shadow-sm'
+                                : 'text-[#405649] hover:bg-white/60'
                         }`}>{opcion.nombre}</a
                     >
                 {/each}
@@ -68,7 +86,12 @@
 
         <div class="mt-auto shrink-0 border-t border-[#bfd0c3] p-4">
             {#if errorSesion}
-                <p class="mb-3 text-xs text-red-700" role="alert">{errorSesion}</p>
+                <p
+                    class="mb-3 text-xs text-red-700"
+                    role="alert"
+                >
+                    {errorSesion}
+                </p>
             {/if}
             <button
                 type="button"
@@ -82,7 +105,9 @@
     </aside>
 
     <div class="flex h-full min-w-0 flex-1 flex-col">
-        <header class="flex h-20 shrink-0 items-center justify-between border-b border-[#e0e6df] bg-white px-8">
+        <header
+            class="flex h-20 shrink-0 items-center justify-between border-b border-[#e0e6df] bg-white px-8"
+        >
             <div>
                 <p class="text-xs text-[#78877d]">Administración / {tituloActual}</p>
             </div>

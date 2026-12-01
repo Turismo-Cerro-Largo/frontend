@@ -11,7 +11,9 @@
 
         <div
             class={`mt-5 rounded-xl border px-5 py-4 text-sm ${
-                page.status === 403 ? 'border-[#ead79c] bg-[#fff8e5] text-[#67582d]' : 'border-[#e5b8b4] bg-[#fbe8e6] text-[#7d3732]'
+                page.status === 403
+                    ? 'border-[#ead79c] bg-[#fff8e5] text-[#67582d]'
+                    : 'border-[#e5b8b4] bg-[#fbe8e6] text-[#7d3732]'
             }`}
         >
             {page.error?.message}

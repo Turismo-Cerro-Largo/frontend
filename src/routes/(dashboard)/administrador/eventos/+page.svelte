@@ -1,9 +1,10 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { page } from '$app/state';
-    import { mesActualUruguay, precargarCalendario, precargarDetalle } from './prefetch';
+    import { mesActualUruguay, precargarCalendario, precargarDetalle } from '#lib/admin/eventos.ts';
 
-    type Estado = 'BORRADOR' | 'PENDIENTE_REVISION' | 'PUBLICADO' | 'RECHAZADO' | 'CANCELADO' | 'FINALIZADO';
+    type Estado =
+        'BORRADOR' | 'PENDIENTE_REVISION' | 'PUBLICADO' | 'RECHAZADO' | 'CANCELADO' | 'FINALIZADO';
 
     type Evento = {
         id: number;
@@ -33,12 +34,14 @@
     const limite = 12;
     let consulta = 0;
 
-    const formato = (v: string) =>
-        new Date(v).toLocaleDateString('es-UY', {
+    /** Presenta el valor con el formato que utiliza este componente. */
+    const formato = (v: string) => {
+        return new Date(v).toLocaleDateString('es-UY', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
         });
+    };
 
     const etiqueta: Record<Estado, string> = {
         BORRADOR: 'Borrador',
@@ -49,6 +52,7 @@
         FINALIZADO: 'Finalizado',
     };
 
+    /** Obtiene los datos de esta pantalla y actualiza su estado de carga. */
     async function cargar() {
         const actual = ++consulta;
         cargando = true;
@@ -60,7 +64,9 @@
                 limit: String(limite),
             });
 
-            if (filtro) params.set('estado', filtro);
+            if (filtro) {
+                params.set('estado', filtro);
+            }
             if (busquedaAplicada) {
                 params.set('buscar', busquedaAplicada);
             }
@@ -68,7 +74,11 @@
             const res = await fetch(`/api/admin/eventos?${params}`, { credentials: 'include' });
 
             if (!res.ok) {
-                throw new Error(res.status === 403 || res.status === 401 ? 'No tenés permisos para consultar eventos.' : `No se pudo cargar la lista (${res.status}).`);
+                throw new Error(
+                    res.status === 403 || res.status === 401
+                        ? 'No tenés permisos para consultar eventos.'
+                        : `No se pudo cargar la lista (${res.status}).`
+                );
             }
 
             const data = await res.json();
@@ -83,23 +93,27 @@
                 error = e instanceof Error ? e.message : 'Error al consultar eventos';
             }
         } finally {
-            if (actual === consulta) cargando = false;
+            if (actual === consulta) {
+                cargando = false;
+            }
         }
     }
 
+    /** Actualiza el filtro seleccionado y reinicia la navegacion que depende de el. */
     function cambiarFiltro(valor: string) {
         filtro = valor;
         pagina = 0;
         void cargar();
     }
 
+    /** Ejecuta la consulta con el texto y los filtros vigentes. */
     function ejecutarBusqueda() {
         busquedaAplicada = buscar.trim();
         pagina = 0;
         void cargar();
     }
 
-    // Aplicar automáticamente el filtro al entrar
+    // Aplicar automaticamente el filtro al entrar
     // desde el dashboard con ?estado=PENDIENTE_REVISION
     onMount(() => {
         const estadoURL = page.url.searchParams.get('estado');
@@ -127,12 +141,17 @@
         <div class="flex flex-wrap items-center gap-2">
             <a
                 href={`/administrador/eventos/calendario?mes=${mesCalendario}`}
-                data-sveltekit-preload-data="hover"
+                data-sveltekit-preload-data="tap"
                 onpointerenter={() => precargarCalendario(mesCalendario)}
                 onfocus={() => precargarCalendario(mesCalendario)}
                 class="rounded-xl bg-[#477967] px-4 py-2 font-medium text-white transition-colors hover:bg-[#396250]"
-            >Ver calendario</a>
-            <button onclick={cargar} class="rounded-xl border px-4 py-2 hover:bg-slate-50" disabled={cargando}>Actualizar</button>
+                >Ver calendario</a
+            >
+            <button
+                onclick={cargar}
+                class="rounded-xl border px-4 py-2 hover:bg-slate-50"
+                disabled={cargando}>Actualizar</button
+            >
         </div>
     </header>
 
@@ -159,12 +178,27 @@
                     ejecutarBusqueda();
                 }}
             >
-                <input aria-label="Buscar eventos" class="min-w-0 flex-1 rounded-xl border px-3 py-2" placeholder="Buscar por título o descripción" bind:value={buscar} />
+                <input
+                    aria-label="Buscar eventos"
+                    class="min-w-0 flex-1 rounded-xl border px-3 py-2"
+                    placeholder="Buscar por título o descripción"
+                    bind:value={buscar}
+                />
 
-                <button class="rounded-xl bg-[#477967] px-4 py-2 text-white" type="submit"> Buscar </button>
+                <button
+                    class="rounded-xl bg-[#477967] px-4 py-2 text-white"
+                    type="submit"
+                >
+                    Buscar
+                </button>
             </form>
 
-            <select aria-label="Filtrar por estado" class="rounded-xl border px-3 py-2" value={filtro} onchange={(e) => cambiarFiltro(e.currentTarget.value)}>
+            <select
+                aria-label="Filtrar por estado"
+                class="rounded-xl border px-3 py-2"
+                value={filtro}
+                onchange={(e) => cambiarFiltro(e.currentTarget.value)}
+            >
                 <option value="">Todos los estados</option>
 
                 {#each Object.entries(etiqueta) as [key, value]}
@@ -174,14 +208,24 @@
         </div>
 
         {#if error}
-            <div role="alert" class="rounded-xl bg-rose-50 p-4 text-rose-800">
+            <div
+                role="alert"
+                class="rounded-xl bg-rose-50 p-4 text-rose-800"
+            >
                 {error}
-                <button class="ml-3 underline" onclick={cargar}> Reintentar </button>
+                <button
+                    class="ml-3 underline"
+                    onclick={cargar}
+                >
+                    Reintentar
+                </button>
             </div>
         {:else if cargando}
             <p class="py-10 text-center text-slate-500">Cargando eventos…</p>
         {:else if eventos.length === 0}
-            <p class="py-10 text-center text-slate-500">No hay eventos que coincidan con los filtros.</p>
+            <p class="py-10 text-center text-slate-500">
+                No hay eventos que coincidan con los filtros.
+            </p>
         {:else}
             <div class="overflow-x-auto">
                 <table class="w-full min-w-190 text-left text-sm">
@@ -233,10 +277,10 @@
                                     <a
                                         class="font-medium text-[#477967] hover:underline"
                                         href={`/administrador/eventos/${evento.id}`}
-                                        data-sveltekit-preload-data="hover"
+                                        data-sveltekit-preload-data="tap"
                                         onpointerenter={() => precargarDetalle(evento.id)}
-                                        onfocus={() => precargarDetalle(evento.id)}
-                                    >Ver detalle</a>
+                                        onfocus={() => precargarDetalle(evento.id)}>Ver detalle</a
+                                    >
                                 </td>
                             </tr>
                         {/each}

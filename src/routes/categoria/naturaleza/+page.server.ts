@@ -1,20 +1,17 @@
-
-import { backendUrl } from '$lib/server/backend';
-import type { TarjetaCategoria } from '$lib/types/categoria';
+import { backendUrl } from '#lib/server/backend.ts';
+import type { TarjetaCategoria } from '#lib/types/categoria.ts';
 import type { PageServerLoad } from './$types';
 
+/** Prepara los datos o la redireccion de la pagina antes de renderizar su contenido. */
 export const load: PageServerLoad = async ({ fetch }) => {
     try {
-        const nombres = [
-            'Parques/Naturaleza',
-            'Playas'
-        ];
+        const nombres = ['Parques/Naturaleza', 'Parques / Naturaleza', 'Playas'];
 
         const respuestas = await Promise.all(
             nombres.map((nombre) =>
-                fetch(
-                    `${backendUrl()}/api/ubicaciones?categoria=${encodeURIComponent(nombre)}`
-                )
+                fetch(`${backendUrl()}/api/ubicaciones?categoria=${encodeURIComponent(nombre)}`, {
+                    signal: AbortSignal.timeout(10000),
+                })
             )
         );
 
@@ -23,30 +20,22 @@ export const load: PageServerLoad = async ({ fetch }) => {
         }
 
         const resultados = await Promise.all(
-            respuestas.map(
-                async (r) =>
-                    (await r.json()) as TarjetaCategoria[]
-            )
+            respuestas.map(async (r) => (await r.json()) as TarjetaCategoria[])
         );
 
         const todos = resultados.flat();
 
         // Evitar lugares repetidos
-        const elementos = [
-            ...new Map(
-                todos.map((lugar) => [lugar.id, lugar])
-            ).values()
-        ];
+        const elementos = [...new Map(todos.map((lugar) => [lugar.id, lugar])).values()];
 
         return {
             elementos,
-            error: ''
+            error: '',
         };
-
     } catch {
         return {
             elementos: [] as TarjetaCategoria[],
-            error: 'No se pudieron cargar los lugares naturales.'
+            error: 'No se pudieron cargar los lugares naturales.',
         };
     }
 };

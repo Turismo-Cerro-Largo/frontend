@@ -1,4 +1,5 @@
-// src/routes/+layout.server.ts
-// Cargar datos para que los componentes puedan saber si esta
-// autenticado
-export const load = ({ locals }) => ({ cuenta: locals.cuenta });
+import type { LayoutServerLoad } from './$types';
+/** Prepara los datos o la redireccion de la pagina antes de renderizar su contenido. */
+export const load: LayoutServerLoad = ({ locals }) => {
+    return { cuenta: locals.cuenta };
+};

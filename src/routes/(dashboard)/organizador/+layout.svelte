@@ -10,30 +10,46 @@
 
     let inicioActivo = $derived(ruta === '/organizador');
     let crearActivo = $derived(ruta === '/organizador/eventos/nuevo');
-    let eventosActivo = $derived(ruta === '/organizador/eventos' || (ruta.startsWith('/organizador/eventos/') && !crearActivo));
+    let eventosActivo = $derived(
+        ruta === '/organizador/eventos' ||
+            (ruta.startsWith('/organizador/eventos/') && !crearActivo)
+    );
     let perfilActivo = $derived(ruta === '/organizador/perfil');
 
+    /** Solicita el cierre de sesion y actualiza la navegacion de la cuenta. */
     async function cerrarSession() {
         const respuesta = await fetch('/api/auth/logout', {
             method: 'POST',
             credentials: 'include',
         });
 
-        if (!respuesta.ok) return;
+        if (!respuesta.ok) {
+            return;
+        }
 
         await goto('/', { replaceState: true, invalidateAll: true });
     }
 </script>
 
-<div class="min-h-screen bg-[#f7f5f0] font-Poppins lg:flex lg:h-screen lg:min-h-0 lg:overflow-hidden">
-    <aside class="w-full border-b border-[#bfd0c3] bg-[#d7e5db] lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
+<div
+    class="min-h-screen bg-[#f7f5f0] font-Poppins lg:flex lg:h-screen lg:min-h-0 lg:overflow-hidden"
+>
+    <aside
+        class="w-full border-b border-[#bfd0c3] bg-[#d7e5db] lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0"
+    >
         <div class="flex h-full flex-col">
             <div class="px-6 py-7">
-                <a href="/" class="text-xl font-bold text-[#26382e]">Cerro Largo 360</a>
+                <a
+                    href="/"
+                    class="text-xl font-bold text-[#26382e]">Cerro Largo 360</a
+                >
                 <p class="mt-1 text-sm text-[#52645a]">Panel del organizador</p>
             </div>
 
-            <nav class="flex flex-col gap-2 px-4" aria-label="NavegaciĂłn del organizador">
+            <nav
+                class="flex flex-col gap-2 px-4"
+                aria-label="NavegaciĂłn del organizador"
+            >
                 <a
                     href="/organizador"
                     aria-current={inicioActivo ? 'page' : undefined}
@@ -67,8 +83,12 @@
             </nav>
 
             {#if !aprobado}
-                <div class="mx-4 mt-5 rounded-xl border border-[#dbc995] bg-[#fff8e5] p-3 text-sm text-[#765e19]">
-                    {data.estadoOrganizador === 'RECHAZADO' ? 'Solicitud rechazada. Consultá tu perfil para más información.' : 'Tu cuenta está pendiente de aprobación.'}
+                <div
+                    class="mx-4 mt-5 rounded-xl border border-[#dbc995] bg-[#fff8e5] p-3 text-sm text-[#765e19]"
+                >
+                    {data.estadoOrganizador === 'RECHAZADO'
+                        ? 'Solicitud rechazada. Consultá tu perfil para más información.'
+                        : 'Tu cuenta está pendiente de aprobación.'}
                 </div>
             {/if}
             <div class="mt-auto px-4 py-6">
