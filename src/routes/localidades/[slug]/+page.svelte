@@ -1,4 +1,6 @@
 <script lang="ts">
+    import SeoPagina from '#lib/components/shared/SeoPagina.svelte';
+    import BotonCompartir from '#lib/components/shared/BotonCompartir.svelte';
     import Navbar from '#lib/components/shared/Navbar.svelte';
     import HomeFooter from '#lib/components/inicio/HomeFooter.svelte';
     import LugarCard from '#lib/components/turista/LugarCard.svelte';
@@ -10,11 +12,7 @@
         `Explorá los lugares para visitar en ${data.localidad.nombre}, Cerro Largo, Uruguay.`);
 </script>
 
-<svelte:head>
-    <title>Qué visitar en {data.localidad.nombre}, Cerro Largo | Cerro Largo 360</title>
-    <meta name="description" content={descripcion} />
-    <link rel="canonical" href={data.canonical} />
-</svelte:head>
+<SeoPagina titulo={`Qué visitar en ${data.localidad.nombre}, Cerro Largo`} descripcion={`Descubrí ${data.localidad.nombre}, Cerro Largo. Conocé sus lugares, mirá fotos y encontrá ideas para tu próxima visita.`} parametros={['pagina']} imagenCompartida={data.imagenCompartida ?? undefined} descripcionImagen={`Lugares para visitar en ${data.localidad.nombre}`} />
 
 <div class="t-public">
     <Navbar solid />
@@ -22,6 +20,7 @@
         <a class="t-link" href="/localidades">← Todas las localidades</a>
         <h1 class="t-title">Qué visitar en {data.localidad.nombre}</h1>
         <p class="t-intro">{descripcion}</p>
+        <BotonCompartir titulo={`${data.localidad.nombre} · Cerro Largo 360`} ruta={new URL(data.canonical).pathname} />
         {#if data.lugares.length}
             <div class="t-grid">
                 {#each data.lugares as lugar, indice (lugar.id)}
