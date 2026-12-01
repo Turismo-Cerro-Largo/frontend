@@ -86,7 +86,7 @@ $effect(()=>{
         marcadores.push(marker);bounds.extend([lon,lat]);
     }
     if(!bounds.isEmpty() && (!pantallaCompleta || !encuadrado)){
-        m.fitBounds(bounds,{padding:pantallaCompleta?20:65,maxZoom:zoomMaximo,duration:reducirMovimiento?0:500});
+        m.fitBounds(bounds,{padding:pantallaCompleta?20:65,maxZoom:zoomMaximo,pitch:vista3d?60:0,bearing:vista3d?-20:0,duration:reducirMovimiento?0:500});
         encuadrado=true;
     }
     return ()=>marcadores.forEach(m=>m.remove());
@@ -95,7 +95,7 @@ $effect(()=>{
     if(!mapa || !listo || !seleccionado) return;
     const lat=Number(seleccionado.latitud), lon=Number(seleccionado.longitud);
     if(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat)<=90 && Math.abs(lon)<=180) {
-        mapa.easeTo({center:[lon,lat],zoom:Math.max(mapa.getZoom(),13),duration:reducirMovimiento?0:500});
+        mapa.easeTo({center:[lon,lat],zoom:Math.max(mapa.getZoom(),13),pitch:vista3d?60:0,bearing:vista3d?-20:0,duration:reducirMovimiento?0:500});
     }
 });
 $effect(()=>{
@@ -106,8 +106,8 @@ $effect(()=>{
     if(lat===null || lon===null || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) return;
     const limites=localidad.limites;
     if(limites && limites.every(([lng,lat])=>Number.isFinite(lng) && Number.isFinite(lat) && Math.abs(lng)<=180 && Math.abs(lat)<=90)) {
-        m.fitBounds(limites,{padding:60,maxZoom:13,duration:reducirMovimiento?0:800});
-    } else m.easeTo({center:[lon,lat],zoom:13,duration:reducirMovimiento?0:800});
+        m.fitBounds(limites,{padding:60,maxZoom:13,pitch:vista3d?60:0,bearing:vista3d?-20:0,duration:reducirMovimiento?0:800});
+    } else m.easeTo({center:[lon,lat],zoom:13,pitch:vista3d?60:0,bearing:vista3d?-20:0,duration:reducirMovimiento?0:800});
 });
 $effect(()=>{
     const m=mapa;
