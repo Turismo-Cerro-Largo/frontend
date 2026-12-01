@@ -108,7 +108,7 @@
                 type="button"
                 class="
                     flex
-                    h-10 w-10
+                    h-11 w-11
                     items-center
                     justify-center
                     rounded-full
