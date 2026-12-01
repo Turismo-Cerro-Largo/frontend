@@ -6,9 +6,8 @@
     import SeoPagina from '#lib/components/shared/SeoPagina.svelte';
     import MapaPublico from '#lib/components/mapas/MapaPublico.svelte';
     import FichaLugarMapa from '#lib/components/mapas/FichaLugarMapa.svelte';
-    import Galeria from '#lib/components/turista/Galeria.svelte';
+    import FichaEventoMapa from '#lib/components/mapas/FichaEventoMapa.svelte';
     import { iconoCategoria } from '#lib/components/mapas/iconos.ts';
-    import { rangoEvento } from '#lib/utils/agenda.ts';
     import type { PageProps } from './$types';
     import type { LugarMapa } from '#lib/types/mapa.ts';
     import type { DetalleLugar } from '#lib/types/turista.ts';
@@ -222,14 +221,14 @@
         </svg>
     </button>
     <div class="marco-panel">
-    {#if !detalle}
+    {#if !detalle && !seleccionado?.evento}
     <button class="cerrar-menu-movil" type="button" aria-label="Cerrar menú del mapa" onclick={cerrarPanel}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
     </button>
     {/if}
     <aside class:menuInicial={!seleccionado} inert={!panelAbierto} class:seleccionado={Boolean(seleccionado)} id="panel-lugares" bind:this={panel} tabindex="-1" aria-label="Lugares del mapa">
         {#if seleccionado}
-            {#if !detalle}<button class="volver" type="button" onclick={volver}>← Ver lugares</button>{/if}
+            {#if !detalle && !seleccionado.evento}<button class="volver" type="button" onclick={volver}>← Ver lugares</button>{/if}
             {#if grupo.length}
                 <div class="grupo" aria-label="Lugares en este marcador">
                     {#each grupo as lugar (lugar.id)}
@@ -237,14 +236,10 @@
                     {/each}
                 </div>
             {/if}
-            {#if !detalle}<p class="meta etiqueta">{seleccionado.categoria.nombre} · {seleccionado.localidad}</p>
+            {#if !detalle && !seleccionado.evento}<p class="meta etiqueta">{seleccionado.categoria.nombre} · {seleccionado.localidad}</p>
             <h1>{seleccionado.nombre}</h1>{/if}
             {#if seleccionado.evento}
-                {@const evento = seleccionado.evento}
-                <p><strong>{rangoEvento(evento)}</strong></p>
-                <Galeria recursos={evento.recursos} nombre={evento.titulo} />
-                <p>{evento.descripcion}</p>
-                <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${seleccionado.latitud},${seleccionado.longitud}`)}`} target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+                {#key seleccionado.evento.id}<FichaEventoMapa evento={seleccionado.evento} cerrar={volver} />{/key}
             {:else if cargando}
                 <div class="carga-ficha" role="status" aria-label="Cargando ficha">
                     <div class="esqueleto foto-esqueleto"></div>
@@ -260,7 +255,7 @@
                     <FichaLugarMapa {detalle} turista={data.cuenta?.rol === 'TURISTA'} cerrar={volver} />
                 {/key}
             {/if}
-            {#if !detalle}<p><a class="ficha" href={seleccionado.evento ? `/eventos/${seleccionado.evento.slug || seleccionado.evento.id}` : `/lugares/${seleccionado.id}`}>Ver ficha completa →</a></p>{/if}
+            {#if !detalle && !seleccionado.evento}<p><a class="ficha" href={`/lugares/${seleccionado.id}`}>Ver ficha completa →</a></p>{/if}
         {:else}
 
             <div class="menu-inicial">
