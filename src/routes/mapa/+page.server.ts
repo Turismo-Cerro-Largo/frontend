@@ -7,10 +7,17 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
     const hoy = diaUruguay(new Date());
-    const [mapa, agenda] = await Promise.all([
+    const marcador = event.url.searchParams.get('marcador') ?? '';
+    const id = /^[1-9]\d*$/.test(marcador) && Number.isSafeInteger(Number(marcador)) ? Number(marcador) : null;
+    const [mapa, agenda, marcadorInicial] = await Promise.all([
         cargarMapa(event),
-        consultar<EventoPublico[]>(`eventos?desde=${hoy}&limit=100`, event.request).catch(() => null)
+        consultar<EventoPublico[]>(`eventos?desde=${hoy}&limit=100`, event.request).catch(() => null),
+        id ? consultar<DetalleLugar>(`lugares/${id}`, event.request) : null
     ]);
+    if (marcadorInicial && !mapa.lugares.some((lugar) => lugar.id === marcadorInicial.lugar.id)) {
+        const lugar = marcadorInicial.lugar;
+        mapa.lugares.push({ ...lugar, latitud: Number(lugar.latitud), longitud: Number(lugar.longitud) });
+    }
 
     const categorias = new Set<string>();
     const elegidos = mapa.lugares.filter(({ categoria }) => {
@@ -20,7 +27,7 @@ export const load: PageServerLoad = async (event) => {
     });
     const recomendaciones = await Promise.all(
         [...elegidos, ...mapa.lugares.filter((lugar) => !elegidos.includes(lugar))].slice(0, 3).map(async (lugar) => {
-            const detalle = await consultar<DetalleLugar>(`lugares/${lugar.id}`, event.request).catch(() => null);
+            const detalle = marcadorInicial?.lugar.id === lugar.id ? marcadorInicial : await consultar<DetalleLugar>(`lugares/${lugar.id}`, event.request).catch(() => null);
             const foto = detalle?.lugar.recursos?.find((recurso) => recurso.tipo === 'IMAGEN');
             return { lugar, imagen: foto ? `/api/recursos/${foto.id}` : null };
         })
@@ -30,5 +37,5 @@ export const load: PageServerLoad = async (event) => {
         Math.abs(Number(latitud)) <= 90 && Math.abs(Number(longitud)) <= 180
     );
 
-    return { ...mapa, eventos, recomendaciones, errorEventos: agenda === null };
+    return { ...mapa, eventos, recomendaciones, marcadorInicial, errorEventos: agenda === null };
 };
