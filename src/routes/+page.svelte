@@ -16,14 +16,27 @@
 <HomeSeo />
 
 <Navbar />
-<a class="skip-link" href="#contenido-inicio">Saltar al contenido</a>
+<a
+    class="skip-link"
+    href="#contenido-inicio">Saltar al contenido</a
+>
 
-<main id="contenido-inicio" tabindex="-1" class="flex min-h-dvh w-full flex-col">
+<main
+    id="contenido-inicio"
+    tabindex="-1"
+    class="flex min-h-dvh w-full flex-col"
+>
     <HomeHero />
     <HomeCategorias />
     <HomeDescubre registros={data.localidades} />
-    <HomeProximosEventos eventos={data.eventosProximos} error={data.errorEventos} />
-    <HomeHorarios horarios={data.horarios} error={data.errorHorarios} />
+    <HomeProximosEventos
+        eventos={data.eventosProximos}
+        error={data.errorEventos}
+    />
+    <HomeHorarios
+        horarios={data.horarios}
+        error={data.errorHorarios}
+    />
     <HomeViaje />
     <HomeRecomendados />
 </main>

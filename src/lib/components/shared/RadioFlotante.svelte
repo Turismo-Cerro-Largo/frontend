@@ -11,33 +11,48 @@
     let puedeCambiar = $derived(disponibles.some((radio) => radio.id !== emisora?.id));
     let reproduciendo = $derived(estado === 'sonando' || estado === 'cargando');
 
+    /** Registra el estado de fallo para que la interfaz pueda mostrar una alternativa. */
     function registrarFallo() {
         const fallida = emisora;
-        if (!fallida) return;
+        if (!fallida) {
+            return;
+        }
         estado = 'error';
-        disponibles = disponibles.filter((radio) => radio.id !== fallida.id || radio.enlace !== fallida.enlace);
+        disponibles = disponibles.filter(
+            (radio) => radio.id !== fallida.id || radio.enlace !== fallida.enlace
+        );
     }
 
+    /** Actualiza el valor seleccionado y notifica el cambio al componente que lo utiliza. */
     function cambiar(direccion: -1 | 1) {
-        if (!puedeCambiar) return;
+        if (!puedeCambiar) {
+            return;
+        }
         const actual = disponibles.findIndex((radio) => radio.id === emisora?.id);
         const origen = actual < 0 && direccion === -1 ? 0 : actual;
         const siguiente = (origen + direccion + disponibles.length) % disponibles.length;
         void reproducir(disponibles[siguiente]);
     }
 
+    /** Inicia la reproduccion del audio seleccionado y maneja los fallos del navegador. */
     async function reproducir(nueva: Emisora) {
         const actual = ++intento;
         const cambiarFuente = emisora?.enlace !== nueva.enlace || estado === 'error';
         emisora = nueva;
-        if (!cambiarFuente && !audio.paused) return;
+        if (!cambiarFuente && !audio.paused) {
+            return;
+        }
         estado = 'cargando';
-        if (cambiarFuente) audio.src = nueva.enlace;
+        if (cambiarFuente) {
+            audio.src = nueva.enlace;
+        }
 
         try {
             await audio.play();
         } catch (error) {
-            if (actual !== intento) return;
+            if (actual !== intento) {
+                return;
+            }
             if (error instanceof DOMException && error.name === 'NotAllowedError') {
                 estado = 'pausada';
             } else {
@@ -46,8 +61,11 @@
         }
     }
 
+    /** Invierte el estado del control que funciona como interruptor. */
     function alternar() {
-        if (!emisora) return;
+        if (!emisora) {
+            return;
+        }
         if (!reproduciendo) {
             void reproducir(emisora);
         } else {
@@ -57,6 +75,7 @@
         }
     }
 
+    /** Cierra la vista actual y limpia el estado que ya no debe mostrarse. */
     function cerrar() {
         intento++;
         emisora = undefined;
@@ -87,7 +106,9 @@
         if (!actual) return;
         estado = 'sonando';
         if (!disponibles.some((radio) => radio.id === actual.id)) {
-            disponibles = [...disponibles, actual].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-UY'));
+            disponibles = [...disponibles, actual].sort((a, b) =>
+                a.nombre.localeCompare(b.nombre, 'es-UY')
+            );
         }
     }}
     onwaiting={() => {
@@ -113,12 +134,32 @@
     >
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-                <p class="truncate text-sm font-semibold" title={emisora.nombre}>{emisora.nombre}</p>
-                <p class="mt-0.5 text-xs text-zinc-600" aria-live="polite">
-                    {emisora.localidad} · {estado === 'sonando' ? 'En vivo' : estado === 'cargando' ? 'Conectando…' : estado === 'error' ? 'Señal no disponible' : 'En pausa'}
+                <p
+                    class="truncate text-sm font-semibold"
+                    title={emisora.nombre}
+                >
+                    {emisora.nombre}
+                </p>
+                <p
+                    class="mt-0.5 text-xs text-zinc-600"
+                    aria-live="polite"
+                >
+                    {emisora.localidad} · {estado === 'sonando'
+                        ? 'En vivo'
+                        : estado === 'cargando'
+                          ? 'Conectando…'
+                          : estado === 'error'
+                            ? 'Señal no disponible'
+                            : 'En pausa'}
                 </p>
             </div>
-            <button type="button" onclick={cerrar} aria-label="Cerrar reproductor" class="rounded-full px-2 text-xl leading-none text-zinc-600 hover:bg-zinc-100">×</button>
+            <button
+                type="button"
+                onclick={cerrar}
+                aria-label="Cerrar reproductor"
+                class="rounded-full px-2 text-xl leading-none text-zinc-600 hover:bg-zinc-100"
+                >×</button
+            >
         </div>
         <div class="mt-3 flex items-center justify-center gap-2">
             <button
@@ -134,7 +175,11 @@
             <button
                 type="button"
                 onclick={alternar}
-                aria-label={reproduciendo ? 'Pausar' : estado === 'error' ? 'Reintentar' : 'Reproducir'}
+                aria-label={reproduciendo
+                    ? 'Pausar'
+                    : estado === 'error'
+                      ? 'Reintentar'
+                      : 'Reproducir'}
                 class="grid h-10 w-10 place-items-center rounded-full bg-[#d7e5db] text-lg hover:bg-[#c2d8c8]"
             >
                 <span aria-hidden="true">{reproduciendo ? '⏸︎' : '▶︎'}</span>

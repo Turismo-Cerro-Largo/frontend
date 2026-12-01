@@ -13,7 +13,6 @@
         { href: '/mapa', label: 'Mapa interactivo' },
         { href: '/sobre-nosotros', label: 'Sobre nosotros' },
         { href: '/contacto', label: 'Contacto' },
-        
     ];
 
     const redes = [
@@ -31,7 +30,8 @@
 
     const anio = new Date().getFullYear();
 
-    const linkClass = 'w-fit text-[13px] text-zinc-600 transition-colors duration-300 hover:text-zinc-950';
+    const linkClass =
+        'w-fit text-[13px] text-zinc-600 transition-colors duration-300 hover:text-zinc-950';
     const contactIcon = 'shrink-0 text-zinc-400';
 </script>
 
@@ -39,20 +39,39 @@
     <div class="{container} py-14 md:py-16">
         <div class="grid grid-cols-1 gap-12 md:grid-cols-[1.3fr_1fr_1fr_1.2fr] md:gap-8">
             <div class="flex flex-col gap-4">
-                <a href="/" class="text-[19px] font-semibold tracking-[-0.03em] text-zinc-900">
+                <a
+                    href="/"
+                    class="text-[19px] font-semibold tracking-[-0.03em] text-zinc-900"
+                >
                     Cerro Largo
                     <span class="font-normal opacity-70">360</span>
                 </a>
 
                 <p class="max-w-xs text-[13px] leading-relaxed text-zinc-500">
-                    Descubrí los destinos, la cultura y los sabores de Cerro Largo. Tu guía para planificar cada rincón del departamento.
+                    Descubrí los destinos, la cultura y los sabores de Cerro Largo. Tu guía para
+                    planificar cada rincón del departamento.
                 </p>
 
                 <div class="mt-1 flex items-center gap-2">
                     {#each redes as red (red.label)}
-                        <a href={red.href} target="_blank" rel="noopener noreferrer" class={iconBtn}>
+                        <a
+                            href={red.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class={iconBtn}
+                        >
                             <span class="sr-only">{red.label}</span>
-                            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg
+                                aria-hidden="true"
+                                width="17"
+                                height="17"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
                                 <path d={red.path} />
                             </svg>
                         </a>
@@ -64,7 +83,10 @@
                 <span class={eyebrow}>Explorá</span>
                 <div class="flex flex-col gap-3">
                     {#each explora as link (link.href)}
-                        <a href={link.href} class={linkClass}>{link.label}</a>
+                        <a
+                            href={link.href}
+                            class={linkClass}>{link.label}</a
+                        >
                     {/each}
                 </div>
             </div>
@@ -73,7 +95,10 @@
                 <span class={eyebrow}>Recursos</span>
                 <div class="flex flex-col gap-3">
                     {#each recursos as link (link.href)}
-                        <a href={link.href} class={linkClass}>{link.label}</a>
+                        <a
+                            href={link.href}
+                            class={linkClass}>{link.label}</a
+                        >
                     {/each}
                 </div>
             </div>
@@ -96,12 +121,19 @@
                             <path
                                 d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.3639 3.63604C20.0518 5.32387 21 7.61305 21 10Z"
                             />
-                            <circle cx="12" cy="10" r="3" />
+                            <circle
+                                cx="12"
+                                cy="10"
+                                r="3"
+                            />
                         </svg>
                         <span>Melo, Cerro Largo, Uruguay</span>
                     </div>
 
-                    <a href="mailto:proyectoturismomelo@gmail.com" class="flex items-center gap-2.5 transition-colors duration-300 hover:text-zinc-950">
+                    <a
+                        href="mailto:proyectoturismomelo@gmail.com"
+                        class="flex items-center gap-2.5 transition-colors duration-300 hover:text-zinc-950"
+                    >
                         <svg
                             width="15"
                             height="15"
@@ -113,14 +145,32 @@
                             stroke-linejoin="round"
                             class={contactIcon}
                         >
-                            <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" />
+                            <path
+                                d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z"
+                            />
                             <path d="M22 6L12 13L2 6" />
                         </svg>
                         proyectoturismomelo@gmail.com
                     </a>
                     {#each redes as red (red.label)}
-                        <a href={red.href} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 transition-colors duration-300 hover:text-zinc-950">
-                            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class={contactIcon}><path d={red.path} /></svg>
+                        <a
+                            href={red.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="flex items-center gap-2.5 transition-colors duration-300 hover:text-zinc-950"
+                        >
+                            <svg
+                                aria-hidden="true"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class={contactIcon}><path d={red.path} /></svg
+                            >
                             {red.label}
                         </a>
                     {/each}
@@ -128,12 +178,24 @@
             </div>
         </div>
 
-        <div class="mt-12 flex flex-col-reverse items-center gap-4 border-t border-zinc-100 pt-6 md:flex-row md:justify-between">
-            <p class="text-[12px] text-zinc-400">© {anio} Cerro Largo 360. Todos los derechos reservados.</p>
+        <div
+            class="mt-12 flex flex-col-reverse items-center gap-4 border-t border-zinc-100 pt-6 md:flex-row md:justify-between"
+        >
+            <p class="text-[12px] text-zinc-400">
+                © {anio} Cerro Largo 360. Todos los derechos reservados.
+            </p>
 
             <div class="flex items-center gap-6">
-                <a href="/privacidad" class="text-[12px] text-zinc-400 transition-colors duration-300 hover:text-zinc-700">Privacidad</a>
-                <a href="/terminos" class="text-[12px] text-zinc-400 transition-colors duration-300 hover:text-zinc-700">Términos</a>
+                <a
+                    href="/privacidad"
+                    class="text-[12px] text-zinc-400 transition-colors duration-300 hover:text-zinc-700"
+                    >Privacidad</a
+                >
+                <a
+                    href="/terminos"
+                    class="text-[12px] text-zinc-400 transition-colors duration-300 hover:text-zinc-700"
+                    >Términos</a
+                >
             </div>
         </div>
     </div>

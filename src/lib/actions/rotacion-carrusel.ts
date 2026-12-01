@@ -1,5 +1,14 @@
-type Opciones = { avanzar: () => void; pausada: () => boolean; total: number; reducirMovimiento: () => void };
+type Opciones = {
+    avanzar: () => void;
+    pausada: () => boolean;
+    total: number;
+    reducirMovimiento: () => void;
+};
 
+/**
+ * Coordina la rotacion del carrusel y la pausa por interaccion, visibilidad o
+ * movimiento reducido.
+ */
 export function rotacionCarrusel(nodo: HTMLElement, opciones: Opciones) {
     let visible = typeof IntersectionObserver === 'undefined';
     let encima = false;
@@ -7,26 +16,78 @@ export function rotacionCarrusel(nodo: HTMLElement, opciones: Opciones) {
     let destruido = false;
     let temporizador: ReturnType<typeof setTimeout> | undefined;
     const movimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+    /** Programa la tarea pendiente evitando ejecutarla en cada pulsacion o cambio inmediato. */
     function programar() {
         clearTimeout(temporizador);
-        if (destruido || !visible || document.hidden || encima || tocando || opciones.pausada() || opciones.total < 2 || nodo.contains(document.activeElement)) return;
+        if (
+            destruido ||
+            !visible ||
+            document.hidden ||
+            encima ||
+            tocando ||
+            opciones.pausada() ||
+            opciones.total < 2 ||
+            nodo.contains(document.activeElement)
+        ) {
+            return;
+        }
         temporizador = setTimeout(() => {
-            const reproduciendo = [...nodo.querySelectorAll('video')].some(video => !video.paused && !video.ended);
-            if (!document.querySelector('dialog[open]') && !reproduciendo && !opciones.pausada()) opciones.avanzar();
+            const reproduciendo = [...nodo.querySelectorAll('video')].some(
+                (video) => !video.paused && !video.ended
+            );
+            if (!document.querySelector('dialog[open]') && !reproduciendo && !opciones.pausada()) {
+                opciones.avanzar();
+            }
             programar();
         }, 8000);
     }
-    function reducir() { if (movimiento.matches) opciones.reducirMovimiento(); programar(); }
-    function entrar(evento: PointerEvent) { if (evento.pointerType === 'mouse') { encima = true; programar(); } }
-    function salir() { encima = false; programar(); }
-    function tocar() { tocando = true; programar(); }
-    function soltar() { tocando = false; programar(); }
-    function enfocar() { clearTimeout(temporizador); }
-    function desenfocar() { queueMicrotask(programar); }
-    const observador = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entradas => {
-        visible = (entradas[0]?.intersectionRatio ?? 0) >= 0.25;
+    /** Reduce la ampliacion respetando el limite del visor. */
+    function reducir() {
+        if (movimiento.matches) {
+            opciones.reducirMovimiento();
+        }
         programar();
-    }, { threshold: 0.25 });
+    }
+    /** Actualiza el estado de interaccion cuando el puntero entra al componente. */
+    function entrar(evento: PointerEvent) {
+        if (evento.pointerType === 'mouse') {
+            encima = true;
+            programar();
+        }
+    }
+    /** Actualiza el estado de interaccion cuando el puntero sale del componente. */
+    function salir() {
+        encima = false;
+        programar();
+    }
+    /** Registra la interaccion tactil correspondiente al control. */
+    function tocar() {
+        tocando = true;
+        programar();
+    }
+    /** Libera el puntero y el estado del arrastre cuando termina la interaccion. */
+    function soltar() {
+        tocando = false;
+        programar();
+    }
+    /** Aplica el estado de foco del control. */
+    function enfocar() {
+        clearTimeout(temporizador);
+    }
+    /** Retira el estado temporal de foco del control. */
+    function desenfocar() {
+        queueMicrotask(programar);
+    }
+    const observador =
+        typeof IntersectionObserver === 'undefined'
+            ? null
+            : new IntersectionObserver(
+                  (entradas) => {
+                      visible = (entradas[0]?.intersectionRatio ?? 0) >= 0.25;
+                      programar();
+                  },
+                  { threshold: 0.25 }
+              );
     observador?.observe(nodo);
     reducir();
     nodo.addEventListener('pointerenter', entrar);
@@ -40,7 +101,10 @@ export function rotacionCarrusel(nodo: HTMLElement, opciones: Opciones) {
     document.addEventListener('visibilitychange', programar);
     movimiento.addEventListener('change', reducir);
     return {
-        update(nuevas: Opciones) { opciones = nuevas; programar(); },
+        update(nuevas: Opciones) {
+            opciones = nuevas;
+            programar();
+        },
         destroy() {
             destruido = true;
             clearTimeout(temporizador);

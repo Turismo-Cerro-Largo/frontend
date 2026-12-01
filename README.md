@@ -31,3 +31,9 @@ SvelteKit define las páginas en [`src/routes/`](src/routes/). Los nombres de gr
 | `transporte/`, `horarios-omnibus/` y `radios-locales/` | Transporte y radios del departamento. |
 
 Los archivos `+page.server.ts` cargan datos en el servidor y `+layout.svelte` comparte estructura entre páginas. Para detalles de trabajo, consultá [`AGENTS.md`](AGENTS.md).
+
+## Leer el codigo
+
+La [guia de lectura del frontend](docs/leer-el-frontend.md) explica las rutas, los componentes, la comunicacion con la API y los flujos de mapas, formularios y radio. Las funciones con nombre incluyen comentarios breves sin tildes.
+
+`pnpm format:check` revisa el formato sin escribir. `pnpm format` lo aplica con lineas de 100 caracteres y atributos separados. `pnpm check` comprueba tipos y componentes, y `pnpm test` ejecuta las pruebas existentes.

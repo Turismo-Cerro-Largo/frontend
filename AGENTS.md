@@ -48,3 +48,7 @@ Los grupos entre paréntesis organizan archivos y no forman parte de la URL. Us�
 - Confirmá contratos, formatos de formularios y permisos con el backend antes de editar integraciones. Para cambios del frontend ejecutá `pnpm check` y `pnpm build`. Probá el flujo desde su página pública o panel.
 - `loca` configura `adapter-auto` en `vite.config.ts`. La rama `cloud` incluye `vercel.json` para Vercel y un rewrite de `/api` al Worker. Al cambiar el dominio, revisá el rewrite, `API_URL`, los orígenes permitidos del backend y el callback de OAuth.
 - Consultá `docs/` para el contexto de los paneles, navegación y flujos de turista. La skill `svelte-code-writer` está registrada en `skills-lock.json`.
+
+## Legibilidad del codigo
+
+Usa Prettier con ancho de 100 caracteres y atributos separados. Escribi comentarios de responsabilidad sin tildes en las funciones con nombre. Usa bloques con llaves en las condiciones y evita juntar varias instrucciones en una linea. Conserva los textos de la interfaz, los estilos, los contratos HTTP y las adaptaciones del entorno. La guia de lectura esta en docs/leer-el-frontend.md. pnpm format:check revisa sin escribir y pnpm format aplica el formato.

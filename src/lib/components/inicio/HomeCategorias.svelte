@@ -2,7 +2,10 @@
     import { sectionTight, container } from '#lib/styles/tokens.ts';
 </script>
 
-<section id="categorias" class={sectionTight}>
+<section
+    id="categorias"
+    class={sectionTight}
+>
     <div
         class="
             {container}
@@ -13,11 +16,10 @@
     >
         <!-- Alojamiento -->
 
-
-<!-- Alojamiento -->
-<a
-    href="/categoria/alojamiento"
-    class="
+        <!-- Alojamiento -->
+        <a
+            href="/categoria/alojamiento"
+            class="
         group flex h-10 w-auto items-center gap-1.5
         rounded-lg border border-zinc-200 bg-white px-2.5
         font-Poppins shadow-sm
@@ -26,15 +28,15 @@
         sm:h-11 sm:gap-2 sm:px-3
         lg:h-18 lg:w-full lg:gap-3 lg:px-4
     "
->
-
+        >
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 256 256"
                 class="size-4.75 shrink-0 fill-current text-zinc-700 transition-colors group-hover:text-amber-500 sm:size-5.5 lg:size-7"
                 aria-hidden="true"
             >
-                <path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"
+                <path
+                    d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"
                 ></path>
             </svg>
 
@@ -193,7 +195,14 @@
 
 <style>
     @media (max-width: 767px) {
-        #categorias a { min-height: 48px; gap: .5rem; padding-inline: .875rem; }
-        #categorias a span { font-size: .875rem; line-height: 1.3; }
+        #categorias a {
+            min-height: 48px;
+            gap: 0.5rem;
+            padding-inline: 0.875rem;
+        }
+        #categorias a span {
+            font-size: 0.875rem;
+            line-height: 1.3;
+        }
     }
 </style>

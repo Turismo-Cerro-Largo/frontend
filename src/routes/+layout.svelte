@@ -6,8 +6,16 @@
 </script>
 
 <svelte:head>
-    <link rel="icon" type="image/png" sizes="48x48" href="/SEO/favicon-48.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="48x48"
+        href="/SEO/favicon-48.png"
+    />
+    <link
+        rel="manifest"
+        href="/manifest.webmanifest"
+    />
 </svelte:head>
 
 <RadioFlotante>
