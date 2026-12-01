@@ -81,14 +81,6 @@
                         }`}>{opcion.nombre}</a
                     >
                 {/each}
-                <a
-                    href="/api/docs"
-                    data-sveltekit-reload
-                    data-sveltekit-preload-data="off"
-                    class="mt-3 block rounded-xl border border-[#bfd0c3] px-4 py-3 text-sm font-medium text-[#405649] no-underline transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26382e]"
-                >
-                    Documentación de la API
-                </a>
             </div>
         </nav>
 
