@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, onMount } from 'svelte';
-    import mapaSvg from '../../../../static/cerro-largo-360-mapa-localidades-v2.svg?raw';
+    import mapaSvg from '#lib/assets/cerro-largo-360-mapa-localidades-v2.svg?raw';
     const mapa = mapaSvg.replace(/<\?xml[^>]*\?>/, '');
     import type { LocalidadPublica } from '#lib/types/localidad.ts';
     import { body, card, container, h2, h3, label, sectionAfterHero } from '#lib/styles/tokens.ts';

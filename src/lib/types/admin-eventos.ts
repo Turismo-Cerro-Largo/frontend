@@ -19,6 +19,7 @@ export type EventoDetalle = EventoResumen & {
     es_gratuito: boolean;
     precio: string | null;
     contacto: string | null;
+    redes_sociales?: import("#lib/eventos/redes-sociales.ts").RedSocialEvento[] | null;
     motivo_rechazo: string | null;
     organizador: { id: number; nombre_organizacion: string; rut: string | null } | null;
     recursos: { uri: string; tipo: string | null; orden: number }[];

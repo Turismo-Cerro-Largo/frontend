@@ -26,6 +26,7 @@ export interface Evento {
     es_gratuito: boolean;
     precio: string | number | null;
     contacto: string | null;
+    redes_sociales?: import("#lib/eventos/redes-sociales.ts").RedSocialEvento[] | null;
     estado: EstadoEvento;
     motivo_rechazo: string | null;
     creado_en: string;

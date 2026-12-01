@@ -1,5 +1,7 @@
 
 <script lang="ts">
+    import RedesSocialesFormulario from '#lib/components/organizador/RedesSocialesFormulario.svelte';
+    import { leerRedesSociales, type RedSocialEvento } from '#lib/eventos/redes-sociales.ts';
   import { onMount, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { obtenerLocalidadesPublicas } from '#lib/localidades/api.ts';
@@ -80,6 +82,7 @@
   let telefono = $state(contacto.telefono);
   let correo = $state(contacto.correo);
   let redes = $state(contacto.redes);
+  let redesSociales = $state<RedSocialEvento[]>(leerRedesSociales(inicial?.redes_sociales));
 
   let archivos = $state<File[]>([]);
   let guardando = $state(false);
@@ -669,18 +672,7 @@
           />
         </div>
 
-        <div class="md:col-span-2">
-          <label for="redes" class="mb-2 block text-sm font-semibold">
-            Redes sociales
-          </label>
-          <input
-            id="redes" name="redes"
-            bind:value={redes}
-            maxlength="80"
-            placeholder="Ej: @feriacerrolargo"
-            class="w-full rounded-xl border-[#d7d3cc] bg-[#fcfbf8] px-4 py-3"
-          />
-        </div>
+        <div class="md:col-span-2"><input type="hidden" name="redes" value={redes} />{#if redes}<p class="mb-3 text-sm text-[#58685f]">Referencia anterior: {redes}</p>{/if}<RedesSocialesFormulario bind:value={redesSociales} /></div>
       </div>
     </div>
 

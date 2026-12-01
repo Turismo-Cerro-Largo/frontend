@@ -13,5 +13,6 @@ export type EventoPublico = {
     es_gratuito: boolean;
     precio: string | number | null;
     contacto: string | null;
+    redes_sociales?: import("#lib/eventos/redes-sociales.ts").RedSocialEvento[] | null;
     recursos: Medio[];
 };
