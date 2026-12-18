@@ -1,0 +1,12 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!vite.config.ts
+!tsconfig.json
+!src/
+!src/**
+!static/
+!static/**
+**/.env*
