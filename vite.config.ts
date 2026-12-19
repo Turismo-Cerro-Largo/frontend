@@ -57,7 +57,7 @@ export default defineConfig(({ mode }) => ({
             // adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
             // If your environment is not supported, or you settled on a specific environment, switch out the adapter.
             // See https://svelte.dev/docs/kit/adapters for more information about adapters.
-            adapter: process.env.DOCKER_BUILD === '1' ? adapterNode() : adapter(),
+            adapter: loadEnv(mode, '.', 'DOCKER_BUILD').DOCKER_BUILD === '1' ? adapterNode() : adapter(),
         }),
     ],
 }));

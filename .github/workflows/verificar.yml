@@ -13,14 +13,31 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - name: Construir y publicar en GHCR
+      - name: Construir imagen
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          echo "IMAGEN_DOCKER=$image" >> "$GITHUB_ENV"
+          docker build --provenance=false --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --tag "$image" .
+      - name: Publicar en GHCR
+        id: publicar
+        continue-on-error: true
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --tag "$image" .
-          docker push "$image"
+          docker push "$IMAGEN_DOCKER"
+      - name: Empaquetar imagen si GHCR rechaza la publicación
+        if: steps.publicar.outcome == 'failure'
+        run: docker save "$IMAGEN_DOCKER" | gzip -1 > imagen-docker.tar.gz
+      - name: Subir imagen como artefacto
+        if: steps.publicar.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-docker-${{ github.sha }}
+          path: imagen-docker.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
   verificar:
     runs-on: ubuntu-latest
     steps:
